@@ -1,0 +1,16 @@
+{
+  "name": "hostinger-investor-outreach",
+  "version": "1.0.0",
+  "description": "Single-page Hostinger SMTP/IMAP email automation tool for personalized plain-text outreach",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "imapflow": "^1.0.171",
+    "nodemailer": "^6.10.0"
+  }
+}

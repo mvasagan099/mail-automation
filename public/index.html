@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hostinger Outreach — Single-Page Email Automation</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131823;
+      --surface-2: #1a2130;
+      --border: #263044;
+      --text: #eef2f8;
+      --muted: #93a1b8;
+      --accent: #6c5ce7;
+      --accent-hover: #7f71f0;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    /* Top Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 14, 20, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6c5ce7, #3b82f6);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+    }
+    .brand h1 { font-size: 16px; font-weight: 700; }
+    .brand p { font-size: 12px; color: var(--muted); }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .pill.running { border-color: rgba(16,185,129,0.4); color: #6ee7b7; background: rgba(16,185,129,0.12); }
+    .pill.running .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .pill.paused { border-color: rgba(245,158,11,0.4); color: #fcd34d; background: rgba(245,158,11,0.12); }
+    .pill.paused .dot { background: var(--amber); }
+
+    /* Buttons */
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    button:hover:not(:disabled) { border-color: #3e4d6b; background: #222b3e; }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+    button.success { background: #059669; border-color: #059669; color: #fff; }
+    button.success:hover:not(:disabled) { background: #10b981; }
+    button.warn { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.45); color: #fcd34d; }
+    button.danger { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+    button.sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+
+    /* Layout */
+    main {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1080px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 18px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 14px; font-weight: 700; letter-spacing: 0.01em; }
+    .card-sub { font-size: 12px; color: var(--muted); }
+
+    /* Form Controls */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
+    label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { resize: vertical; font-family: inherit; }
+    textarea.mono { font-family: var(--mono); font-size: 12.5px; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      font-size: 11.5px;
+      font-family: var(--mono);
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #c4b5fd;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text);
+      margin-top: 4px;
+      cursor: pointer;
+    }
+    .checkbox-row input { width: auto; accent-color: var(--accent); }
+
+    .alert {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      display: none;
+    }
+    .alert.show { display: block; }
+    .alert.ok { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); color: #6ee7b7; }
+    .alert.err { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); color: #fca5a5; }
+    .alert.warn { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); color: #fcd34d; }
+
+    /* Stats Strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 720px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-val { font-size: 22px; font-weight: 700; margin-top: 2px; }
+
+    /* Preview Box */
+    .preview-box {
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12.5px;
+      white-space: pre-wrap;
+      color: #dbe4f3;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .preview-subj {
+      font-weight: 700;
+      color: #fff;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Leads Table */
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 410px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--border); }
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      z-index: 2;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+    .badge.pending { background: rgba(148,163,184,0.16); color: #cbd5e1; }
+    .badge.sent { background: rgba(59,130,246,0.18); color: #93c5fd; }
+    .badge.replied { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+    .badge.failed { background: rgba(239,68,68,0.18); color: #fca5a5; }
+    .badge.skipped { background: rgba(245,158,11,0.18); color: #fcd34d; }
+
+    /* Activity Logs */
+    .log-list {
+      max-height: 220px;
+      overflow-y: auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .log-item { display: flex; gap: 8px; }
+    .log-time { color: var(--muted); flex-shrink: 0; }
+    .log-info { color: #cbd5e1; }
+    .log-success { color: #6ee7b7; }
+    .log-warn { color: #fcd34d; }
+    .log-error { color: #fca5a5; }
+
+    .import-drawer {
+      display: none;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .import-drawer.open { display: block; }
+    .inline-add {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr 1fr 1.4fr auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 820px) {
+      .inline-add { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">H</div>
+      <div>
+        <h1>Hostinger Email Automation</h1>
+        <p>Plain-text 1-to-1 outreach &bull; SMTP:465 &bull; IMAP:993 reply guard</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <span id="statusPill" class="pill"><span class="dot"></span><span id="statusText">Idle</span></span>
+      <span id="quotaPill" class="pill">24h Sent: <strong id="sent24h">0</strong>/<span id="capDisplay">40</span></span>
+      <span id="countdownPill" class="pill" style="display:none;">Next send: <strong id="countdownText">--</strong></span>
+      <button id="startBtn" class="success">Start Outreach</button>
+      <button id="pauseBtn" class="warn" style="display:none;">Pause</button>
+      <button id="stopBtn" class="danger" style="display:none;">Stop</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT COLUMN: Connection, Throttling, Composer -->
+    <div class="stack">
+      <!-- 1. Hostinger Connection -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">1. Hostinger Mailbox Connection</div>
+            <div class="card-sub">SMTP &amp; IMAP defaults pre-configured</div>
+          </div>
+          <span id="pwState" class="pill">Password needed</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="emailInput">Hostinger Email</label>
+            <input id="emailInput" type="email" placeholder="founder@yourdomain.com" />
+          </div>
+          <div class="field">
+            <label for="passwordInput">Mailbox Password</label>
+            <input id="passwordInput" type="password" placeholder="Enter mailbox password" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="senderNameInput">Sender Name</label>
+            <input id="senderNameInput" type="text" placeholder="Alex Rivera" />
+          </div>
+          <div class="field">
+            <label for="smtpPortSelect">SMTP Port</label>
+            <select id="smtpPortSelect">
+              <option value="465">465 (SSL/TLS)</option>
+              <option value="587">587 (STARTTLS)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="imapPortInput">IMAP Port</label>
+            <input id="imapPortInput" type="number" value="993" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:4px;">
+          <button id="verifyBtn" class="primary">Verify SMTP + IMAP</button>
+          <button id="testSendBtn">Send Test Email</button>
+        </div>
+        <div id="connAlert" class="alert"></div>
+      </section>
+
+      <!-- 2. Pacing & Safety -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">2. Safety &amp; Pacing Rules</div>
+            <div class="card-sub">Protect Hostinger domain reputation</div>
+          </div>
+          <button id="saveSettingsBtn" class="sm">Save Rules</button>
+        </div>
+
+        <div class="chip-row">
+          <span class="chip" data-preset="safe">Safe Cold (180–480s)</span>
+          <span class="chip" data-preset="warm">Warm (60–120s)</span>
+          <span class="chip" data-preset="quick">Quick Test (5–10s)</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="dailyCapInput">24h Cap</label>
+            <input id="dailyCapInput" type="number" min="1" max="3000" value="40" />
+          </div>
+          <div class="field">
+            <label for="minDelayInput">Min Delay (sec)</label>
+            <input id="minDelayInput" type="number" min="1" value="180" />
+          </div>
+          <div class="field">
+            <label for="maxDelayInput">Max Delay (sec)</label>
+            <input id="maxDelayInput" type="number" min="1" value="480" />
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input id="checkImapToggle" type="checkbox" checked />
+          <span>Auto-skip if lead already replied (scans imap.hostinger.com:993)</span>
+        </label>
+        <div id="capWarnAlert" class="alert warn">
+          Tip: Cold outreach stays safest at 30–50 emails/day with 3–8 min delays.
+        </div>
+      </section>
+
+      <!-- 3. Plain-Text Composer -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">3. Plain-Text Email Template</div>
+            <div class="card-sub">Zero HTML tracking pixels — looks 1-to-1</div>
+          </div>
+          <button id="saveTemplateBtn" class="sm">Save Template</button>
+        </div>
+
+        <div class="field">
+          <label for="subjectInput">Subject</label>
+          <input id="subjectInput" type="text" />
+        </div>
+
+        <div class="chip-row" id="varChips">
+          <span class="chip" data-var="{{firstName}}">+ {{firstName}}</span>
+          <span class="chip" data-var="{{company}}">+ {{company}}</span>
+          <span class="chip" data-var="{{customLine}}">+ {{customLine}}</span>
+          <span class="chip" data-var="{{senderName}}">+ {{senderName}}</span>
+        </div>
+
+        <div class="field">
+          <label for="bodyInput">Plain-Text Body</label>
+          <textarea id="bodyInput" class="mono" rows="7"></textarea>
+        </div>
+
+        <div class="field" style="margin-top:10px;">
+          <label>Live Preview (<span id="previewTargetLabel">Sample Lead</span>)</label>
+          <div class="preview-box">
+            <div id="previewSubject" class="preview-subj"></div>
+            <div id="previewBody"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: Stats, Leads, Live Logs -->
+    <div class="stack">
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-label">Total</div><div id="statTotal" class="stat-val">0</div></div>
+        <div class="stat-box"><div class="stat-label">Pending</div><div id="statPending" class="stat-val" style="color:#cbd5e1;">0</div></div>
+        <div class="stat-box"><div class="stat-label">Sent</div><div id="statSent" class="stat-val" style="color:#60a5fa;">0</div></div>
+        <div class="stat-box"><div class="stat-label">Replied</div><div id="statReplied" class="stat-val" style="color:#34d399;">0</div></div>
+        <div class="stat-box"><div class="stat-label">Failed</div><div id="statFailed" class="stat-val" style="color:#f87171;">0</div></div>
+      </div>
+
+      <!-- Leads Manager -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">4. Lead Queue</div>
+            <div class="card-sub">Add inline, paste CSV/Google Sheets rows, or upload a .csv file</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="toggleImportBtn" class="sm">Paste / Upload CSV</button>
+            <button id="checkRepliesBtn" class="sm">Check Replies (IMAP)</button>
+            <button id="clearLeadsBtn" class="sm danger">Clear All</button>
+          </div>
+        </div>
+
+        <!-- CSV Import Drawer -->
+        <div id="importDrawer" class="import-drawer">
+          <div class="field">
+            <label>Paste CSV or Tab-separated rows (columns: email, firstName, company, customLine)</label>
+            <textarea id="csvInput" class="mono" rows="4" placeholder="email,firstName,company,customLine&#10;partner@acmevc.com,Sarah,Acme VC,Congrats on your recent Seed fund close."></textarea>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px;">
+            <button id="importBtn" class="primary sm">Import Rows</button>
+            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; color:var(--text);">
+              <input id="csvFileInput" type="file" accept=".csv,.tsv,.txt" style="display:none;" />
+              <span class="chip" style="margin:0;">Load .csv file</span>
+            </label>
+            <span id="importMsg" style="font-size:12px; color:var(--muted);"></span>
+          </div>
+        </div>
+
+        <!-- Inline Quick Add -->
+        <form id="addLeadForm" class="inline-add">
+          <input id="newEmail" type="email" placeholder="investor@fund.com *" required />
+          <input id="newFirstName" type="text" placeholder="First name" />
+          <input id="newCompany" type="text" placeholder="Firm / Company" />
+          <input id="newCustomLine" type="text" placeholder="Unique intro line" />
+          <button type="submit" class="primary sm">+ Add</button>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Recipient</th>
+                <th>Name</th>
+                <th>Company</th>
+                <th>Unique Line</th>
+                <th>Status</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="leadsBody">
+              <tr><td colspan="6" style="text-align:center; color:var(--muted); padding:24px;">No leads yet. Add a lead above or paste a CSV list.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Live Activity Feed -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">5. Live Activity Log</div>
+            <div class="card-sub">Real-time SMTP deliveries, delays, and IMAP reply checks</div>
+          </div>
+        </div>
+        <div id="logList" class="log-list">
+          <div class="log-item"><span class="log-time">--:--:--</span><span class="log-info">Waiting for activity...</span></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    let appState = null;
+    let selectedPreviewLeadId = null;
+    let dirtySettings = false;
+    let dirtyTemplate = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    async function api(url, method = 'GET', body = null) {
+      const opts = { method, headers: {} };
+      if (body !== null) {
+        opts.headers['Content-Type'] = 'application/json';
+        opts.body = JSON.stringify(body);
+      }
+      const res = await fetch(url, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      return data;
+    }
+
+    function showAlert(el, msg, type = 'ok') {
+      el.textContent = msg;
+      el.className = `alert show ${type}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderPreview() {
+      const subjectTmpl = $('subjectInput').value;
+      const bodyTmpl = $('bodyInput').value;
+      const senderName = $('senderNameInput').value || $('emailInput').value || 'Founder';
+
+      const leads = appState?.leads || [];
+      const lead =
+        leads.find((l) => l.id === selectedPreviewLeadId) ||
+        leads.find((l) => l.status === 'pending') ||
+        leads[0] || {
+          email: 'sarah@acmevc.com',
+          firstName: 'Sarah',
+          company: 'Acme Ventures',
+          customLine: 'Really enjoyed your recent note on developer infrastructure.'
+        };
+
+      $('previewTargetLabel').textContent = leads.length ? lead.email : 'Sample Lead';
+
+      const vars = {
+        firstname: lead.firstName || 'there',
+        first_name: lead.firstName || 'there',
+        name: lead.firstName || 'there',
+        company: lead.company || 'your team',
+        fund: lead.company || 'your team',
+        customline: lead.customLine || '',
+        custom_line: lead.customLine || '',
+        intro: lead.customLine || '',
+        email: lead.email || '',
+        sendername: senderName
+      };
+
+      const render = (txt) =>
+        String(txt || '')
+          .replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (m, k) => {
+            const key = k.toLowerCase();
+            return key in vars ? vars[key] : m;
+          })
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+
+      $('previewSubject').textContent = 'Subject: ' + (render(subjectTmpl) || '(empty)');
+      $('previewBody').textContent = render(bodyTmpl) || '(empty)';
+    }
+
+    function updateCountdown() {
+      const nextAt = appState?.runtime?.nextSendAt;
+      const status = appState?.runtime?.status;
+      if (status === 'running' && nextAt) {
+        const secs = Math.max(0, Math.ceil((nextAt - Date.now()) / 1000));
+        $('countdownPill').style.display = 'inline-flex';
+        const mins = Math.floor(secs / 60);
+        const rem = secs % 60;
+        $('countdownText').textContent = mins > 0 ? `${mins}m ${rem}s` : `${rem}s`;
+      } else {
+        $('countdownPill').style.display = 'none';
+      }
+    }
+
+    function applyState(snap) {
+      appState = snap;
+
+      if (!dirtySettings) {
+        $('emailInput').value = snap.settings.email || '';
+        $('senderNameInput').value = snap.settings.senderName || '';
+        $('smtpPortSelect').value = String(snap.settings.smtpPort || 465);
+        $('imapPortInput').value = snap.settings.imapPort || 993;
+        $('dailyCapInput').value = snap.settings.dailyCap || 40;
+        $('minDelayInput').value = snap.settings.minDelaySec || 180;
+        $('maxDelayInput').value = snap.settings.maxDelaySec || 480;
+        $('checkImapToggle').checked = snap.settings.checkImapBeforeSend !== false;
+      }
+
+      if (!dirtyTemplate) {
+        $('subjectInput').value = snap.template.subject || '';
+        $('bodyInput').value = snap.template.body || '';
+      }
+
+      $('pwState').textContent = snap.hasPassword || $('passwordInput').value ? 'Password ready' : 'Password needed';
+      $('pwState').style.color = snap.hasPassword || $('passwordInput').value ? '#6ee7b7' : '#fcd34d';
+
+      $('sent24h').textContent = snap.sentLast24h;
+      $('capDisplay').textContent = snap.settings.dailyCap;
+      $('capWarnAlert').classList.toggle('show', Number($('dailyCapInput').value) > 50);
+
+      // Runtime Status
+      const st = snap.runtime.status;
+      const pill = $('statusPill');
+      pill.className = 'pill ' + (st === 'running' ? 'running' : st === 'paused' ? 'paused' : '');
+      $('statusText').textContent =
+        st === 'running'
+          ? snap.runtime.currentLeadEmail
+            ? `Sending to ${snap.runtime.currentLeadEmail}`
+            : 'Running'
+          : st === 'paused'
+          ? 'Paused'
+          : 'Idle';
+
+      $('startBtn').style.display = st === 'running' ? 'none' : 'inline-flex';
+      $('startBtn').textContent = st === 'paused' ? 'Resume Outreach' : 'Start Outreach';
+      $('pauseBtn').style.display = st === 'running' ? 'inline-flex' : 'none';
+      $('stopBtn').style.display = st === 'idle' ? 'none' : 'inline-flex';
+
+      // Stats
+      $('statTotal').textContent = snap.counts.total;
+      $('statPending').textContent = snap.counts.pending;
+      $('statSent').textContent = snap.counts.sent;
+      $('statReplied').textContent = snap.counts.replied;
+      $('statFailed').textContent = snap.counts.failed;
+
+      // Leads Table
+      const tbody = $('leadsBody');
+      if (!snap.leads.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:24px;">No leads yet. Add a lead above or paste a CSV list.</td></tr>';
+      } else {
+        tbody.innerHTML = snap.leads
+          .map((lead) => {
+            const titleAttr = lead.error ? `title="${escapeHtml(lead.error)}"` : '';
+            const retryBtn =
+              lead.status !== 'pending'
+                ? `<button class="sm" onclick="setLeadPending('${lead.id}')">Reset</button>`
+                : '';
+            return `
+              <tr>
+                <td><strong>${escapeHtml(lead.email)}</strong></td>
+                <td>${escapeHtml(lead.firstName || '—')}</td>
+                <td>${escapeHtml(lead.company || '—')}</td>
+                <td style="max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(lead.customLine)}">${escapeHtml(lead.customLine || '—')}</td>
+                <td><span class="badge ${lead.status}" ${titleAttr}>${lead.status}</span></td>
+                <td style="text-align:right; white-space:nowrap;">
+                  <button class="sm" onclick="previewLead('${lead.id}')">Preview</button>
+                  ${retryBtn}
+                  <button class="sm danger" onclick="deleteLead('${lead.id}')">&times;</button>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      // Logs
+      const logEl = $('logList');
+      if (!snap.logs.length) {
+        logEl.innerHTML = '<div class="log-item"><span class="log-time">--:--:--</span><span class="log-info">Waiting for activity...</span></div>';
+      } else {
+        logEl.innerHTML = snap.logs
+          .map((item) => {
+            const time = new Date(item.time).toLocaleTimeString();
+            return `<div class="log-item"><span class="log-time">[${time}]</span><span class="log-${item.level}">${escapeHtml(item.message)}</span></div>`;
+          })
+          .join('');
+      }
+
+      renderPreview();
+      updateCountdown();
+    }
+
+    function collectSettingsPayload() {
+      const payload = {
+        smtpHost: 'smtp.hostinger.com',
+        smtpPort: Number($('smtpPortSelect').value) || 465,
+        imapHost: 'imap.hostinger.com',
+        imapPort: Number($('imapPortInput').value) || 993,
+        email: $('emailInput').value.trim(),
+        senderName: $('senderNameInput').value.trim(),
+        dailyCap: Number($('dailyCapInput').value) || 40,
+        minDelaySec: Number($('minDelayInput').value) || 180,
+        maxDelaySec: Number($('maxDelayInput').value) || 480,
+        checkImapBeforeSend: $('checkImapToggle').checked
+      };
+      const pw = $('passwordInput').value;
+      if (pw) payload.password = pw;
+      return payload;
+    }
+
+    async function saveSettings() {
+      await api('/api/settings', 'POST', collectSettingsPayload());
+      dirtySettings = false;
+    }
+
+    async function saveTemplate() {
+      await api('/api/template', 'POST', {
+        subject: $('subjectInput').value,
+        body: $('bodyInput').value
+      });
+      dirtyTemplate = false;
+    }
+
+    // Event Listeners
+    ['emailInput', 'senderNameInput', 'smtpPortSelect', 'imapPortInput', 'dailyCapInput', 'minDelayInput', 'maxDelayInput', 'checkImapToggle'].forEach((id) => {
+      $(id).addEventListener('input', () => {
+        dirtySettings = true;
+        $('capWarnAlert').classList.toggle('show', Number($('dailyCapInput').value) > 50);
+        renderPreview();
+      });
+    });
+    $('passwordInput').addEventListener('input', () => {
+      $('pwState').textContent = $('passwordInput').value || appState?.hasPassword ? 'Password ready' : 'Password needed';
+    });
+
+    ['subjectInput', 'bodyInput'].forEach((id) => {
+      $(id).addEventListener('input', () => {
+        dirtyTemplate = true;
+        renderPreview();
+      });
+    });
+
+    document.querySelectorAll('[data-preset]').forEach((el) => {
+      el.addEventListener('click', async () => {
+        const p = el.dataset.preset;
+        if (p === 'safe') {
+          $('minDelayInput').value = 180;
+          $('maxDelayInput').value = 480;
+        } else if (p === 'warm') {
+          $('minDelayInput').value = 60;
+          $('maxDelayInput').value = 120;
+        } else {
+          $('minDelayInput').value = 5;
+          $('maxDelayInput').value = 10;
+        }
+        await saveSettings();
+      });
+    });
+
+    document.querySelectorAll('#varChips .chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const textarea = $('bodyInput');
+        const token = chip.dataset.var;
+        const start = textarea.selectionStart ?? textarea.value.length;
+        const end = textarea.selectionEnd ?? textarea.value.length;
+        textarea.value = textarea.value.slice(0, start) + token + textarea.value.slice(end);
+        textarea.focus();
+        textarea.selectionStart = textarea.selectionEnd = start + token.length;
+        dirtyTemplate = true;
+        renderPreview();
+      });
+    });
+
+    $('saveSettingsBtn').addEventListener('click', async () => {
+      await saveSettings();
+      showAlert($('connAlert'), 'Safety & connection rules saved.', 'ok');
+    });
+
+    $('saveTemplateBtn').addEventListener('click', async () => {
+      await saveTemplate();
+      showAlert($('connAlert'), 'Plain-text template saved.', 'ok');
+    });
+
+    $('verifyBtn').addEventListener('click', async () => {
+      const btn = $('verifyBtn');
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+      try {
+        const res = await api('/api/smtp/verify', 'POST', collectSettingsPayload());
+        dirtySettings = false;
+        if (res.imapVerified) {
+          showAlert($('connAlert'), 'Hostinger SMTP & IMAP verified and ready!', 'ok');
+        } else {
+          showAlert($('connAlert'), `SMTP verified! IMAP note: ${res.imapWarning}`, 'warn');
+        }
+      } catch (err) {
+        showAlert($('connAlert'), err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify SMTP + IMAP';
+      }
+    });
+
+    $('testSendBtn').addEventListener('click', async () => {
+      const defaultTo = $('emailInput').value.trim();
+      const target = window.prompt('Send test plain-text email to:', defaultTo);
+      if (!target) return;
+      const btn = $('testSendBtn');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      try {
+        await saveTemplate();
+        await api('/api/smtp/test', 'POST', {
+          ...collectSettingsPayload(),
+          to: target,
+          subject: $('subjectInput').value,
+          body: $('bodyInput').value
+        });
+        showAlert($('connAlert'), `Test email sent to ${target}. Check your Hostinger Sent folder!`, 'ok');
+      } catch (err) {
+        showAlert($('connAlert'), err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send Test Email';
+      }
+    });
+
+    $('toggleImportBtn').addEventListener('click', () => {
+      $('importDrawer').classList.toggle('open');
+    });
+
+    $('csvFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      $('csvInput').value = await file.text();
+      $('importMsg').textContent = `Loaded ${file.name} — click Import Rows.`;
+    });
+
+    $('importBtn').addEventListener('click', async () => {
+      try {
+        const res = await api('/api/leads/import', 'POST', { rawText: $('csvInput').value });
+        $('importMsg').textContent = `Imported ${res.added} lead(s)${res.duplicates ? `, skipped ${res.duplicates} duplicate(s)` : ''}.`;
+        $('csvInput').value = '';
+      } catch (err) {
+        $('importMsg').textContent = err.message;
+      }
+    });
+
+    $('addLeadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await api('/api/leads', 'POST', {
+          email: $('newEmail').value,
+          firstName: $('newFirstName').value,
+          company: $('newCompany').value,
+          customLine: $('newCustomLine').value
+        });
+        $('addLeadForm').reset();
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    $('checkRepliesBtn').addEventListener('click', async () => {
+      const btn = $('checkRepliesBtn');
+      btn.disabled = true;
+      btn.textContent = 'Scanning...';
+      try {
+        const res = await api('/api/imap/check-replies', 'POST', collectSettingsPayload());
+        showAlert($('connAlert'), `IMAP scan done: ${res.updated} new reply/replies marked.`, 'ok');
+      } catch (err) {
+        showAlert($('connAlert'), err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Check Replies (IMAP)';
+      }
+    });
+
+    $('clearLeadsBtn').addEventListener('click', async () => {
+      if (!confirm('Clear all leads from the queue?')) return;
+      try {
+        await api('/api/leads/clear', 'POST');
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    $('startBtn').addEventListener('click', async () => {
+      try {
+        await saveSettings();
+        await saveTemplate();
+        await api('/api/campaign/start', 'POST', collectSettingsPayload());
+      } catch (err) {
+        showAlert($('connAlert'), err.message, 'err');
+      }
+    });
+
+    $('pauseBtn').addEventListener('click', () => api('/api/campaign/pause', 'POST'));
+    $('stopBtn').addEventListener('click', () => api('/api/campaign/stop', 'POST'));
+
+    window.previewLead = (id) => {
+      selectedPreviewLeadId = id;
+      renderPreview();
+    };
+    window.setLeadPending = (id) => api(`/api/leads/${id}`, 'PATCH', { status: 'pending' });
+    window.deleteLead = (id) => api(`/api/leads/${id}`, 'DELETE');
+
+    // Connect SSE stream for real-time updates
+    const evtSource = new EventSource('/api/events');
+    evtSource.onmessage = (event) => {
+      applyState(JSON.parse(event.data));
+    };
+
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
