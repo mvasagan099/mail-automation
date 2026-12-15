@@ -9,9 +9,6 @@
     "db:migrate:local": "wrangler d1 migrations apply mail-automation-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply mail-automation-db --remote"
   },
-  "dependencies": {
-    "hono": "^4.7.10"
-  },
   "devDependencies": {
     "wrangler": "^4.16.1"
   }
