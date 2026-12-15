@@ -3,10 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hostinger Outreach — Cloudflare Serverless Automation</title>
+  <title>Hostinger Mail Automation</title>
   <link rel="icon" href="data:," />
   <style>
     :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --blue: #2563eb;
+      --header-bg: rgba(255, 255, 255, 0.92);
+      --overlay-bg: rgba(15, 23, 42, 0.45);
+      --btn-hover-bg: #e2e8f0;
+      --btn-hover-border: #cbd5e1;
+      --chip-text: #4f46e5;
+      --preview-text: #1e293b;
+      --preview-subj: #0f172a;
+      --row-hover: rgba(15, 23, 42, 0.025);
+      --ok-text: #047857;
+      --warn-text: #b45309;
+      --err-text: #b91c1c;
+      --info-text: #334155;
+      --sent-text: #1d4ed8;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
       --bg: #0b0e14;
       --surface: #131823;
       --surface-2: #1a2130;
@@ -19,8 +50,20 @@
       --amber: #f59e0b;
       --red: #ef4444;
       --blue: #3b82f6;
-      --radius: 12px;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --header-bg: rgba(11, 14, 20, 0.92);
+      --overlay-bg: rgba(11, 14, 20, 0.92);
+      --btn-hover-bg: #222b3e;
+      --btn-hover-border: #3e4d6b;
+      --chip-text: #c4b5fd;
+      --preview-text: #dbe4f3;
+      --preview-subj: #ffffff;
+      --row-hover: rgba(255, 255, 255, 0.02);
+      --ok-text: #6ee7b7;
+      --warn-text: #fcd34d;
+      --err-text: #fca5a5;
+      --info-text: #cbd5e1;
+      --sent-text: #93c5fd;
+      --shadow: none;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -36,7 +79,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(11, 14, 20, 0.92);
+      background: var(--header-bg);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 14px 24px;
@@ -48,14 +91,14 @@
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 10px;
-      background: linear-gradient(135deg, #f97316, #6c5ce7);
+      background: linear-gradient(135deg, #f97316, #4f46e5);
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 15px;
       color: #fff;
     }
     .brand h1 { font-size: 16px; font-weight: 700; }
@@ -76,9 +119,9 @@
       color: var(--muted);
     }
     .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
-    .pill.running { border-color: rgba(16,185,129,0.4); color: #6ee7b7; background: rgba(16,185,129,0.12); }
+    .pill.running { border-color: rgba(16,185,129,0.4); color: var(--ok-text); background: rgba(16,185,129,0.12); }
     .pill.running .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
-    .pill.paused { border-color: rgba(245,158,11,0.4); color: #fcd34d; background: rgba(245,158,11,0.12); }
+    .pill.paused { border-color: rgba(245,158,11,0.4); color: var(--warn-text); background: rgba(245,158,11,0.12); }
     .pill.paused .dot { background: var(--amber); }
 
     button {
@@ -97,15 +140,15 @@
       justify-content: center;
       gap: 6px;
     }
-    button:hover:not(:disabled) { border-color: #3e4d6b; background: #222b3e; }
+    button:hover:not(:disabled) { border-color: var(--btn-hover-border); background: var(--btn-hover-bg); }
     button:active:not(:disabled) { transform: translateY(1px); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+    button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
     button.success { background: #059669; border-color: #059669; color: #fff; }
-    button.success:hover:not(:disabled) { background: #10b981; }
-    button.warn { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.45); color: #fcd34d; }
-    button.danger { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+    button.success:hover:not(:disabled) { background: #10b981; border-color: #10b981; }
+    button.warn { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.4); color: var(--warn-text); }
+    button.danger { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.35); color: var(--err-text); }
     button.sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
 
     main {
@@ -125,6 +168,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 18px;
+      box-shadow: var(--shadow);
     }
     .card-header {
       display: flex;
@@ -165,7 +209,7 @@
       border-radius: 6px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      color: #c4b5fd;
+      color: var(--chip-text);
       cursor: pointer;
     }
     .chip:hover { border-color: var(--accent); }
@@ -190,9 +234,9 @@
       white-space: pre-wrap;
     }
     .alert.show { display: block; }
-    .alert.ok { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); color: #6ee7b7; }
-    .alert.err { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); color: #fca5a5; }
-    .alert.warn { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); color: #fcd34d; }
+    .alert.ok { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); color: var(--ok-text); }
+    .alert.err { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.35); color: var(--err-text); }
+    .alert.warn { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); color: var(--warn-text); }
 
     .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
     @media (max-width: 720px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
@@ -201,6 +245,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px 14px;
+      box-shadow: var(--shadow);
     }
     .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
     .stat-val { font-size: 22px; font-weight: 700; margin-top: 2px; }
@@ -212,13 +257,13 @@
       padding: 12px;
       font-size: 12.5px;
       white-space: pre-wrap;
-      color: #dbe4f3;
+      color: var(--preview-text);
       max-height: 220px;
       overflow-y: auto;
     }
     .preview-subj {
       font-weight: 700;
-      color: #fff;
+      color: var(--preview-subj);
       padding-bottom: 8px;
       margin-bottom: 8px;
       border-bottom: 1px solid var(--border);
@@ -245,7 +290,7 @@
       z-index: 2;
     }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: rgba(255,255,255,0.02); }
+    tr:hover td { background: var(--row-hover); }
 
     .badge {
       display: inline-block;
@@ -255,11 +300,11 @@
       font-weight: 600;
       text-transform: capitalize;
     }
-    .badge.pending { background: rgba(148,163,184,0.16); color: #cbd5e1; }
-    .badge.sent { background: rgba(59,130,246,0.18); color: #93c5fd; }
-    .badge.replied { background: rgba(16,185,129,0.18); color: #6ee7b7; }
-    .badge.failed { background: rgba(239,68,68,0.18); color: #fca5a5; }
-    .badge.skipped { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .badge.pending { background: rgba(148,163,184,0.18); color: var(--info-text); }
+    .badge.sent { background: rgba(59,130,246,0.15); color: var(--sent-text); }
+    .badge.replied { background: rgba(16,185,129,0.15); color: var(--ok-text); }
+    .badge.failed { background: rgba(239,68,68,0.14); color: var(--err-text); }
+    .badge.skipped { background: rgba(245,158,11,0.16); color: var(--warn-text); }
 
     .log-list {
       max-height: 220px;
@@ -276,10 +321,10 @@
     }
     .log-item { display: flex; gap: 8px; }
     .log-time { color: var(--muted); flex-shrink: 0; }
-    .log-info { color: #cbd5e1; }
-    .log-success { color: #6ee7b7; }
-    .log-warn { color: #fcd34d; }
-    .log-error { color: #fca5a5; }
+    .log-info { color: var(--info-text); }
+    .log-success { color: var(--ok-text); }
+    .log-warn { color: var(--warn-text); }
+    .log-error { color: var(--err-text); }
 
     .import-drawer {
       display: none;
@@ -298,11 +343,11 @@
     }
     @media (max-width: 820px) { .inline-add { grid-template-columns: 1fr; } }
 
-    /* Auth Modal */
+    /* Modals */
     .auth-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(11, 14, 20, 0.92);
+      background: var(--overlay-bg);
       backdrop-filter: blur(8px);
       display: none;
       place-items: center;
@@ -317,6 +362,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 22px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.16);
     }
     .modal-actions {
       display: flex;
@@ -329,12 +375,11 @@
 <body>
   <div id="authOverlay" class="auth-overlay">
     <form id="loginForm" class="auth-card">
-      <h2 style="font-size:16px; margin-bottom:6px;">Unlock Outreach Dashboard</h2>
-      <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">Enter your dashboard password (`DASHBOARD_PASSWORD`).</p>
+      <h2 style="font-size:16px; margin-bottom:14px;">Unlock Dashboard</h2>
       <input type="text" name="username" value="dashboard" autocomplete="username" style="display:none;" aria-hidden="true" tabindex="-1" />
       <div class="field">
         <label for="loginPassword">Password</label>
-        <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Dashboard password" />
+        <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Enter password" />
       </div>
       <button type="submit" class="primary" style="width:100%; margin-top:8px;">Unlock</button>
       <div id="loginError" class="alert err"></div>
@@ -374,11 +419,8 @@
 
   <header>
     <div class="brand">
-      <div class="logo">CF</div>
-      <div>
-        <h1>Hostinger Mail Automation (Cloudflare)</h1>
-        <p>Plain-text 1-to-1 outreach &bull; Agentic Mail HTTPS &bull; D1 + Cron + Webhook Guard</p>
-      </div>
+      <div class="logo">HM</div>
+      <h1>Hostinger Mail Automation</h1>
     </div>
 
     <div class="header-controls">
@@ -388,6 +430,7 @@
       <button id="startBtn" class="success">Start Outreach</button>
       <button id="pauseBtn" class="warn" style="display:none;">Pause</button>
       <button id="stopBtn" class="danger" style="display:none;">Stop</button>
+      <button id="themeBtn" class="sm" type="button">Dark</button>
       <button id="logoutBtn" class="sm" style="display:none;">Lock</button>
     </div>
   </header>
@@ -395,13 +438,10 @@
   <main>
     <!-- LEFT COLUMN -->
     <div class="stack">
-      <!-- 1. Agentic Mail & DNS -->
+      <!-- 1. Mailbox & DNS -->
       <section class="card">
         <div class="card-header">
-          <div>
-            <div class="card-title">1. Hostinger Agentic Mail &amp; DNS</div>
-            <div class="card-sub">Token stored via Wrangler Secret (`HOSTINGER_MAIL_TOKEN`)</div>
-          </div>
+          <div class="card-title">1. Mailbox &amp; DNS</div>
           <span id="tokenState" class="pill">Checking...</span>
         </div>
 
@@ -417,7 +457,7 @@
         </div>
 
         <div class="field">
-          <label for="mailboxIdInput">Mailbox Resource ID (auto-filled on Verify)</label>
+          <label for="mailboxIdInput">Mailbox Resource ID</label>
           <input id="mailboxIdInput" class="mono" type="text" placeholder="e.g. AC1a2b3c4d5e6f7g" />
         </div>
 
@@ -430,13 +470,10 @@
         <div id="connAlert" class="alert"></div>
       </section>
 
-      <!-- 2. Safety & Pacing -->
+      <!-- 2. Pacing & Limits -->
       <section class="card">
         <div class="card-header">
-          <div>
-            <div class="card-title">2. Anti-Spam &amp; Pacing Rules</div>
-            <div class="card-sub">Cron runs every 60s; enforces jitter, window &amp; bounce guard</div>
-          </div>
+          <div class="card-title">2. Pacing &amp; Limits</div>
           <button id="saveSettingsBtn" class="sm">Save Rules</button>
         </div>
 
@@ -474,7 +511,7 @@
 
         <label class="checkbox-row">
           <input id="sendWindowToggle" type="checkbox" checked />
-          <span>Restrict sending to business hours (UTC)</span>
+          <span>Business hours only (UTC)</span>
         </label>
         <label class="checkbox-row">
           <input id="weekdaysOnlyToggle" type="checkbox" checked />
@@ -482,20 +519,17 @@
         </label>
         <label class="checkbox-row">
           <input id="requireCustomToggle" type="checkbox" />
-          <span>Personalization Guard (skip leads missing unique intro line)</span>
+          <span>Require unique intro line</span>
         </label>
         <div id="capWarnAlert" class="alert warn">
-          Tip: Cold outreach stays safest at 30–50 emails/day with 3–8 min delays.
+          Recommended cold outreach cap: 30–50/day.
         </div>
       </section>
 
-      <!-- 3. Plain-Text Composer -->
+      <!-- 3. Email Template -->
       <section class="card">
         <div class="card-header">
-          <div>
-            <div class="card-title">3. Plain-Text Email Template</div>
-            <div class="card-sub">Sent as pure text (no HTML, no tracking pixels)</div>
-          </div>
+          <div class="card-title">3. Email Template</div>
           <button id="saveTemplateBtn" class="sm">Save Template</button>
         </div>
 
@@ -512,7 +546,7 @@
         </div>
 
         <div class="field">
-          <label for="bodyInput">Plain-Text Body</label>
+          <label for="bodyInput">Body</label>
           <textarea id="bodyInput" class="mono" rows="7"></textarea>
         </div>
 
@@ -530,18 +564,15 @@
     <div class="stack">
       <div class="stats-grid">
         <div class="stat-box"><div class="stat-label">Total</div><div id="statTotal" class="stat-val">0</div></div>
-        <div class="stat-box"><div class="stat-label">Pending</div><div id="statPending" class="stat-val" style="color:#cbd5e1;">0</div></div>
-        <div class="stat-box"><div class="stat-label">Sent</div><div id="statSent" class="stat-val" style="color:#60a5fa;">0</div></div>
-        <div class="stat-box"><div class="stat-label">Replied</div><div id="statReplied" class="stat-val" style="color:#34d399;">0</div></div>
-        <div class="stat-box"><div class="stat-label">Failed</div><div id="statFailed" class="stat-val" style="color:#f87171;">0</div></div>
+        <div class="stat-box"><div class="stat-label">Pending</div><div id="statPending" class="stat-val" style="color:var(--info-text);">0</div></div>
+        <div class="stat-box"><div class="stat-label">Sent</div><div id="statSent" class="stat-val" style="color:var(--sent-text);">0</div></div>
+        <div class="stat-box"><div class="stat-label">Replied</div><div id="statReplied" class="stat-val" style="color:var(--ok-text);">0</div></div>
+        <div class="stat-box"><div class="stat-label">Failed</div><div id="statFailed" class="stat-val" style="color:var(--err-text);">0</div></div>
       </div>
 
       <section class="card">
         <div class="card-header">
-          <div>
-            <div class="card-title">4. Lead Queue (Cloudflare D1)</div>
-            <div class="card-sub">Add inline, paste CSV/Sheets rows, or upload a .csv file</div>
-          </div>
+          <div class="card-title">4. Lead Queue</div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button id="toggleImportBtn" class="sm">Paste / Upload CSV</button>
             <button id="clearLeadsBtn" class="sm danger">Clear All</button>
@@ -550,7 +581,7 @@
 
         <div id="importDrawer" class="import-drawer">
           <div class="field">
-            <label>Paste CSV or Tab-separated rows (email, firstName, company, customLine)</label>
+            <label>CSV / TSV rows (email, firstName, company, customLine)</label>
             <textarea id="csvInput" class="mono" rows="4" placeholder="email,firstName,company,customLine&#10;partner@acmevc.com,Sarah,Acme VC,Congrats on your recent Seed fund close."></textarea>
           </div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px;">
@@ -586,7 +617,7 @@
               </tr>
             </thead>
             <tbody id="leadsBody">
-              <tr><td colspan="6" style="text-align:center; color:var(--muted); padding:24px;">No leads yet. Add a lead above or paste a CSV list.</td></tr>
+              <tr><td colspan="6" style="text-align:center; color:var(--muted); padding:24px;">No leads yet.</td></tr>
             </tbody>
           </table>
         </div>
@@ -594,10 +625,7 @@
 
       <section class="card">
         <div class="card-header">
-          <div>
-            <div class="card-title">5. Live Activity Log</div>
-            <div class="card-sub">Synced every 5s from Cloudflare D1 (Cron + Webhook events)</div>
-          </div>
+          <div class="card-title">5. Activity Log</div>
         </div>
         <div id="logList" class="log-list">
           <div class="log-item"><span class="log-time">--:--:--</span><span class="log-info">Waiting for activity...</span></div>
@@ -789,7 +817,7 @@
       }
 
       $('tokenState').textContent = snap.hasMailToken ? 'API Token Set' : 'Missing Secret';
-      $('tokenState').style.color = snap.hasMailToken ? '#6ee7b7' : '#fca5a5';
+      $('tokenState').style.color = snap.hasMailToken ? 'var(--ok-text)' : 'var(--err-text)';
       $('logoutBtn').style.display = snap.hasDashboardPassword ? 'inline-flex' : 'none';
 
       $('sent24h').textContent = snap.sentLast24h;
@@ -1191,6 +1219,25 @@
       await api(`/api/leads/${id}`, 'DELETE');
       await refreshState();
     };
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      $('themeBtn').textContent = theme === 'dark' ? 'Light' : 'Dark';
+      try {
+        localStorage.setItem('outreach_theme', theme);
+      } catch {}
+    }
+
+    $('themeBtn').addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    });
+
+    try {
+      applyTheme(localStorage.getItem('outreach_theme') || 'light');
+    } catch {
+      applyTheme('light');
+    }
 
     async function init() {
       try {
