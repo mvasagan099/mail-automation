@@ -111,6 +111,12 @@ async function handleApi(request, env) {
   const method = request.method.toUpperCase();
 
   // Public auth & webhook endpoints
+  if (path === '/api/auth/status' && method === 'GET') {
+    const authRequired = Boolean(env.DASHBOARD_PASSWORD);
+    const authenticated = await isAuthorized(request, env);
+    return json({ ok: true, authenticated, authRequired });
+  }
+
   if (path === '/api/auth/login' && method === 'POST') {
     const expected = env.DASHBOARD_PASSWORD || '';
     if (!expected) return json({ ok: true, authRequired: false });

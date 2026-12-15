@@ -318,6 +318,12 @@
       border-radius: var(--radius);
       padding: 22px;
     }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
   </style>
 </head>
 <body>
@@ -325,12 +331,28 @@
     <form id="loginForm" class="auth-card">
       <h2 style="font-size:16px; margin-bottom:6px;">Unlock Outreach Dashboard</h2>
       <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">Enter your dashboard password (`DASHBOARD_PASSWORD`).</p>
+      <input type="text" name="username" value="dashboard" autocomplete="username" style="display:none;" aria-hidden="true" tabindex="-1" />
       <div class="field">
         <label for="loginPassword">Password</label>
         <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Dashboard password" />
       </div>
       <button type="submit" class="primary" style="width:100%; margin-top:8px;">Unlock</button>
       <div id="loginError" class="alert err"></div>
+    </form>
+  </div>
+
+  <div id="uiModal" class="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="uiModalTitle">
+    <form id="uiModalForm" class="auth-card">
+      <h2 id="uiModalTitle" style="font-size:16px; margin-bottom:6px;"></h2>
+      <p id="uiModalDesc" style="font-size:12.5px; color:var(--muted); margin-bottom:14px;"></p>
+      <div id="uiModalField" class="field" style="display:none;">
+        <label id="uiModalInputLabel" for="uiModalInput"></label>
+        <input id="uiModalInput" type="email" />
+      </div>
+      <div class="modal-actions">
+        <button id="uiModalCancelBtn" type="button">Cancel</button>
+        <button id="uiModalConfirmBtn" type="submit" class="primary">Confirm</button>
+      </div>
     </form>
   </div>
 
@@ -525,6 +547,8 @@
           </div>
         </div>
 
+        <div id="queueAlert" class="alert" style="margin-top:0; margin-bottom:10px;"></div>
+
         <form id="addLeadForm" class="inline-add">
           <input id="newEmail" type="email" placeholder="investor@fund.com *" required />
           <input id="newFirstName" type="text" placeholder="First name" />
@@ -596,6 +620,64 @@
       el.textContent = msg;
       el.className = `alert show ${type}`;
     }
+
+    function hideAlert(el) {
+      el.textContent = '';
+      el.className = 'alert';
+    }
+
+    let activeModalResolve = null;
+
+    function closeUiModal(value) {
+      $('uiModal').classList.remove('open');
+      const resolve = activeModalResolve;
+      activeModalResolve = null;
+      if (resolve) resolve(value);
+    }
+
+    function openUiModal({ title, desc = '', inputLabel = '', defaultValue = '', placeholder = '', confirmText = 'Confirm', confirmClass = 'primary' }) {
+      return new Promise((resolve) => {
+        activeModalResolve = resolve;
+        $('uiModalTitle').textContent = title;
+        $('uiModalDesc').textContent = desc;
+        const field = $('uiModalField');
+        const input = $('uiModalInput');
+        if (inputLabel) {
+          field.style.display = 'flex';
+          $('uiModalInputLabel').textContent = inputLabel;
+          input.value = defaultValue || '';
+          input.placeholder = placeholder || '';
+          input.required = true;
+        } else {
+          field.style.display = 'none';
+          input.value = '';
+          input.required = false;
+        }
+        const confirmBtn = $('uiModalConfirmBtn');
+        confirmBtn.textContent = confirmText;
+        confirmBtn.className = confirmClass;
+        $('uiModal').classList.add('open');
+        if (inputLabel) {
+          input.focus();
+          input.select();
+        } else {
+          confirmBtn.focus();
+        }
+      });
+    }
+
+    $('uiModalCancelBtn').addEventListener('click', () => closeUiModal(null));
+    $('uiModal').addEventListener('click', (e) => {
+      if (e.target === $('uiModal')) closeUiModal(null);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && $('uiModal').classList.contains('open')) closeUiModal(null);
+    });
+    $('uiModalForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const hasInput = $('uiModalField').style.display !== 'none';
+      closeUiModal(hasInput ? $('uiModalInput').value.trim() : true);
+    });
 
     function escapeHtml(str) {
       return String(str || '')
@@ -933,7 +1015,15 @@
 
     $('testSendBtn').addEventListener('click', async () => {
       const defaultTo = $('emailInput').value.trim();
-      const target = window.prompt('Send clean plain-text test email to:', defaultTo);
+      const target = await openUiModal({
+        title: 'Send Plain-Text Test Email',
+        desc: 'Enter the recipient email address to send one clean plain-text test email.',
+        inputLabel: 'Recipient Email',
+        defaultValue: defaultTo,
+        placeholder: 'you@example.com',
+        confirmText: 'Send Test',
+        confirmClass: 'primary'
+      });
       if (!target) return;
       const btn = $('testSendBtn');
       btn.disabled = true;
@@ -1004,6 +1094,7 @@
 
     $('addLeadForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      hideAlert($('queueAlert'));
       try {
         await api('/api/leads', 'POST', {
           email: $('newEmail').value,
@@ -1014,17 +1105,24 @@
         $('addLeadForm').reset();
         await refreshState();
       } catch (err) {
-        alert(err.message);
+        showAlert($('queueAlert'), err.message, 'err');
       }
     });
 
     $('clearLeadsBtn').addEventListener('click', async () => {
-      if (!confirm('Clear all leads from D1?')) return;
+      hideAlert($('queueAlert'));
+      const ok = await openUiModal({
+        title: 'Clear All Leads?',
+        desc: 'This permanently deletes every lead from your Cloudflare D1 queue.',
+        confirmText: 'Clear All',
+        confirmClass: 'danger'
+      });
+      if (!ok) return;
       try {
         await api('/api/leads/clear', 'POST');
         await refreshState();
       } catch (err) {
-        alert(err.message);
+        showAlert($('queueAlert'), err.message, 'err');
       }
     });
 
@@ -1062,9 +1160,24 @@
       await refreshState();
     };
 
-    refreshState();
-    setInterval(refreshState, 5000);
-    setInterval(updateCountdown, 1000);
+    async function init() {
+      try {
+        const res = await fetch('/api/auth/status', { credentials: 'same-origin' });
+        const status = await res.json().catch(() => ({ authenticated: false }));
+        if (!status.authenticated) {
+          isLocked = true;
+          $('authOverlay').classList.add('open');
+        } else {
+          await refreshState();
+        }
+      } catch {
+        await refreshState();
+      }
+      setInterval(refreshState, 5000);
+      setInterval(updateCountdown, 1000);
+    }
+
+    init();
   </script>
 </body>
 </html>
