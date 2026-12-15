@@ -1,16 +1,18 @@
 {
   "name": "hostinger-investor-outreach",
-  "version": "1.0.0",
-  "description": "Single-page Hostinger SMTP/IMAP email automation tool for personalized plain-text outreach",
-  "main": "server.js",
+  "version": "2.0.0",
+  "description": "Serverless Cloudflare Workers + D1 + Hostinger Agentic Mail outreach dashboard",
   "type": "module",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "wrangler dev --local --test-scheduled",
+    "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply mail-automation-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply mail-automation-db --remote"
   },
   "dependencies": {
-    "express": "^4.21.2",
-    "imapflow": "^1.0.171",
-    "nodemailer": "^6.10.0"
+    "hono": "^4.7.10"
+  },
+  "devDependencies": {
+    "wrangler": "^4.16.1"
   }
 }

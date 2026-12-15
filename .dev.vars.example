@@ -1,0 +1,4 @@
+# Local Wrangler development secrets (copy to .dev.vars; never commit .dev.vars)
+HOSTINGER_MAIL_TOKEN=your-hostinger-agentic-mail-bearer-token
+DASHBOARD_PASSWORD=choose-a-strong-dashboard-password
+WEBHOOK_SECRET=optional-webhook-bearer-secret

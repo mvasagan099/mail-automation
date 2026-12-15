@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hostinger Outreach — Single-Page Email Automation</title>
+  <title>Hostinger Outreach — Cloudflare Serverless Automation</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -31,7 +31,6 @@
       min-height: 100vh;
     }
 
-    /* Top Header */
     header {
       position: sticky;
       top: 0;
@@ -46,16 +45,12 @@
       justify-content: space-between;
       gap: 14px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
     .logo {
       width: 36px;
       height: 36px;
       border-radius: 10px;
-      background: linear-gradient(135deg, #6c5ce7, #3b82f6);
+      background: linear-gradient(135deg, #f97316, #6c5ce7);
       display: grid;
       place-items: center;
       font-weight: 800;
@@ -65,12 +60,7 @@
     .brand h1 { font-size: 16px; font-weight: 700; }
     .brand p { font-size: 12px; color: var(--muted); }
 
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .pill {
       display: inline-flex;
@@ -84,18 +74,12 @@
       background: var(--surface);
       color: var(--muted);
     }
-    .pill .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--muted);
-    }
+    .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
     .pill.running { border-color: rgba(16,185,129,0.4); color: #6ee7b7; background: rgba(16,185,129,0.12); }
     .pill.running .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
     .pill.paused { border-color: rgba(245,158,11,0.4); color: #fcd34d; background: rgba(245,158,11,0.12); }
     .pill.paused .dot { background: var(--amber); }
 
-    /* Buttons */
     button {
       font: inherit;
       cursor: pointer;
@@ -123,22 +107,18 @@
     button.danger { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.4); color: #fca5a5; }
     button.sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
 
-    /* Layout */
     main {
       max-width: 1460px;
       margin: 0 auto;
       padding: 20px 24px 40px;
       display: grid;
-      grid-template-columns: 440px 1fr;
+      grid-template-columns: 450px 1fr;
       gap: 20px;
       align-items: start;
     }
-    @media (max-width: 1080px) {
-      main { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 1080px) { main { grid-template-columns: 1fr; } }
 
     .stack { display: flex; flex-direction: column; gap: 18px; }
-
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -155,7 +135,6 @@
     .card-title { font-size: 14px; font-weight: 700; letter-spacing: 0.01em; }
     .card-sub { font-size: 12px; color: var(--muted); }
 
-    /* Form Controls */
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
     .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
@@ -196,7 +175,7 @@
       gap: 8px;
       font-size: 12.5px;
       color: var(--text);
-      margin-top: 4px;
+      margin-top: 6px;
       cursor: pointer;
     }
     .checkbox-row input { width: auto; accent-color: var(--accent); }
@@ -207,18 +186,14 @@
       border-radius: 8px;
       font-size: 12.5px;
       display: none;
+      white-space: pre-wrap;
     }
     .alert.show { display: block; }
     .alert.ok { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); color: #6ee7b7; }
     .alert.err { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); color: #fca5a5; }
     .alert.warn { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); color: #fcd34d; }
 
-    /* Stats Strip */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-    }
+    .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
     @media (max-width: 720px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
     .stat-box {
       background: var(--surface);
@@ -229,7 +204,6 @@
     .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
     .stat-val { font-size: 22px; font-weight: 700; margin-top: 2px; }
 
-    /* Preview Box */
     .preview-box {
       background: var(--bg);
       border: 1px dashed var(--border);
@@ -249,7 +223,6 @@
       border-bottom: 1px solid var(--border);
     }
 
-    /* Leads Table */
     .table-wrap {
       overflow-x: auto;
       max-height: 410px;
@@ -287,7 +260,6 @@
     .badge.failed { background: rgba(239,68,68,0.18); color: #fca5a5; }
     .badge.skipped { background: rgba(245,158,11,0.18); color: #fcd34d; }
 
-    /* Activity Logs */
     .log-list {
       max-height: 220px;
       overflow-y: auto;
@@ -323,18 +295,50 @@
       gap: 8px;
       margin-bottom: 12px;
     }
-    @media (max-width: 820px) {
-      .inline-add { grid-template-columns: 1fr; }
+    @media (max-width: 820px) { .inline-add { grid-template-columns: 1fr; } }
+
+    /* Auth Modal */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 14, 20, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .auth-overlay.open { display: grid; }
+    .auth-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
     }
   </style>
 </head>
 <body>
+  <div id="authOverlay" class="auth-overlay">
+    <form id="loginForm" class="auth-card">
+      <h2 style="font-size:16px; margin-bottom:6px;">Unlock Outreach Dashboard</h2>
+      <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">Enter your dashboard password (`DASHBOARD_PASSWORD`).</p>
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" required placeholder="Dashboard password" />
+      </div>
+      <button type="submit" class="primary" style="width:100%; margin-top:8px;">Unlock</button>
+      <div id="loginError" class="alert err"></div>
+    </form>
+  </div>
+
   <header>
     <div class="brand">
-      <div class="logo">H</div>
+      <div class="logo">CF</div>
       <div>
-        <h1>Hostinger Email Automation</h1>
-        <p>Plain-text 1-to-1 outreach &bull; SMTP:465 &bull; IMAP:993 reply guard</p>
+        <h1>Hostinger Mail Automation (Cloudflare)</h1>
+        <p>Plain-text 1-to-1 outreach &bull; Agentic Mail HTTPS &bull; D1 + Cron + Webhook Guard</p>
       </div>
     </div>
 
@@ -345,20 +349,21 @@
       <button id="startBtn" class="success">Start Outreach</button>
       <button id="pauseBtn" class="warn" style="display:none;">Pause</button>
       <button id="stopBtn" class="danger" style="display:none;">Stop</button>
+      <button id="logoutBtn" class="sm" style="display:none;">Lock</button>
     </div>
   </header>
 
   <main>
-    <!-- LEFT COLUMN: Connection, Throttling, Composer -->
+    <!-- LEFT COLUMN -->
     <div class="stack">
-      <!-- 1. Hostinger Connection -->
+      <!-- 1. Agentic Mail & DNS -->
       <section class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">1. Hostinger Mailbox Connection</div>
-            <div class="card-sub">SMTP &amp; IMAP defaults pre-configured</div>
+            <div class="card-title">1. Hostinger Agentic Mail &amp; DNS</div>
+            <div class="card-sub">Token stored via Wrangler Secret (`HOSTINGER_MAIL_TOKEN`)</div>
           </div>
-          <span id="pwState" class="pill">Password needed</span>
+          <span id="tokenState" class="pill">Checking...</span>
         </div>
 
         <div class="grid-2">
@@ -367,50 +372,39 @@
             <input id="emailInput" type="email" placeholder="founder@yourdomain.com" />
           </div>
           <div class="field">
-            <label for="passwordInput">Mailbox Password</label>
-            <input id="passwordInput" type="password" placeholder="Enter mailbox password" />
-          </div>
-        </div>
-
-        <div class="grid-3">
-          <div class="field">
             <label for="senderNameInput">Sender Name</label>
             <input id="senderNameInput" type="text" placeholder="Alex Rivera" />
           </div>
-          <div class="field">
-            <label for="smtpPortSelect">SMTP Port</label>
-            <select id="smtpPortSelect">
-              <option value="465">465 (SSL/TLS)</option>
-              <option value="587">587 (STARTTLS)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="imapPortInput">IMAP Port</label>
-            <input id="imapPortInput" type="number" value="993" />
-          </div>
         </div>
 
-        <div class="grid-2" style="margin-top:4px;">
-          <button id="verifyBtn" class="primary">Verify SMTP + IMAP</button>
+        <div class="field">
+          <label for="mailboxIdInput">Mailbox Resource ID (auto-filled on Verify)</label>
+          <input id="mailboxIdInput" class="mono" type="text" placeholder="e.g. AC1a2b3c4d5e6f7g" />
+        </div>
+
+        <div class="grid-2" style="margin-top:6px;">
+          <button id="verifyBtn" class="primary">Verify Agentic Mail</button>
+          <button id="dnsCheckBtn">Check DNS (SPF/DMARC)</button>
           <button id="testSendBtn">Send Test Email</button>
+          <button id="registerWebhookBtn">Register Reply Webhook</button>
         </div>
         <div id="connAlert" class="alert"></div>
       </section>
 
-      <!-- 2. Pacing & Safety -->
+      <!-- 2. Safety & Pacing -->
       <section class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">2. Safety &amp; Pacing Rules</div>
-            <div class="card-sub">Protect Hostinger domain reputation</div>
+            <div class="card-title">2. Anti-Spam &amp; Pacing Rules</div>
+            <div class="card-sub">Cron runs every 60s; enforces jitter, window &amp; bounce guard</div>
           </div>
           <button id="saveSettingsBtn" class="sm">Save Rules</button>
         </div>
 
         <div class="chip-row">
           <span class="chip" data-preset="safe">Safe Cold (180–480s)</span>
-          <span class="chip" data-preset="warm">Warm (60–120s)</span>
-          <span class="chip" data-preset="quick">Quick Test (5–10s)</span>
+          <span class="chip" data-preset="warm">Warm (120–240s)</span>
+          <span class="chip" data-preset="cronmin">Cron Min (60–120s)</span>
         </div>
 
         <div class="grid-3">
@@ -420,17 +414,36 @@
           </div>
           <div class="field">
             <label for="minDelayInput">Min Delay (sec)</label>
-            <input id="minDelayInput" type="number" min="1" value="180" />
+            <input id="minDelayInput" type="number" min="60" value="180" />
           </div>
           <div class="field">
             <label for="maxDelayInput">Max Delay (sec)</label>
-            <input id="maxDelayInput" type="number" min="1" value="480" />
+            <input id="maxDelayInput" type="number" min="60" value="480" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:6px;">
+          <div class="field">
+            <label for="windowStartInput">Send Start (UTC Hour)</label>
+            <input id="windowStartInput" type="number" min="0" max="23" value="8" />
+          </div>
+          <div class="field">
+            <label for="windowEndInput">Send End (UTC Hour)</label>
+            <input id="windowEndInput" type="number" min="0" max="23" value="19" />
           </div>
         </div>
 
         <label class="checkbox-row">
-          <input id="checkImapToggle" type="checkbox" checked />
-          <span>Auto-skip if lead already replied (scans imap.hostinger.com:993)</span>
+          <input id="sendWindowToggle" type="checkbox" checked />
+          <span>Restrict sending to business hours (UTC)</span>
+        </label>
+        <label class="checkbox-row">
+          <input id="weekdaysOnlyToggle" type="checkbox" checked />
+          <span>Weekdays only (Mon–Fri)</span>
+        </label>
+        <label class="checkbox-row">
+          <input id="requireCustomToggle" type="checkbox" />
+          <span>Personalization Guard (skip leads missing unique intro line)</span>
         </label>
         <div id="capWarnAlert" class="alert warn">
           Tip: Cold outreach stays safest at 30–50 emails/day with 3–8 min delays.
@@ -442,7 +455,7 @@
         <div class="card-header">
           <div>
             <div class="card-title">3. Plain-Text Email Template</div>
-            <div class="card-sub">Zero HTML tracking pixels — looks 1-to-1</div>
+            <div class="card-sub">Sent as pure text (no HTML, no tracking pixels)</div>
           </div>
           <button id="saveTemplateBtn" class="sm">Save Template</button>
         </div>
@@ -474,9 +487,8 @@
       </section>
     </div>
 
-    <!-- RIGHT COLUMN: Stats, Leads, Live Logs -->
+    <!-- RIGHT COLUMN -->
     <div class="stack">
-      <!-- Stats -->
       <div class="stats-grid">
         <div class="stat-box"><div class="stat-label">Total</div><div id="statTotal" class="stat-val">0</div></div>
         <div class="stat-box"><div class="stat-label">Pending</div><div id="statPending" class="stat-val" style="color:#cbd5e1;">0</div></div>
@@ -485,24 +497,21 @@
         <div class="stat-box"><div class="stat-label">Failed</div><div id="statFailed" class="stat-val" style="color:#f87171;">0</div></div>
       </div>
 
-      <!-- Leads Manager -->
       <section class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">4. Lead Queue</div>
-            <div class="card-sub">Add inline, paste CSV/Google Sheets rows, or upload a .csv file</div>
+            <div class="card-title">4. Lead Queue (Cloudflare D1)</div>
+            <div class="card-sub">Add inline, paste CSV/Sheets rows, or upload a .csv file</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button id="toggleImportBtn" class="sm">Paste / Upload CSV</button>
-            <button id="checkRepliesBtn" class="sm">Check Replies (IMAP)</button>
             <button id="clearLeadsBtn" class="sm danger">Clear All</button>
           </div>
         </div>
 
-        <!-- CSV Import Drawer -->
         <div id="importDrawer" class="import-drawer">
           <div class="field">
-            <label>Paste CSV or Tab-separated rows (columns: email, firstName, company, customLine)</label>
+            <label>Paste CSV or Tab-separated rows (email, firstName, company, customLine)</label>
             <textarea id="csvInput" class="mono" rows="4" placeholder="email,firstName,company,customLine&#10;partner@acmevc.com,Sarah,Acme VC,Congrats on your recent Seed fund close."></textarea>
           </div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px;">
@@ -515,7 +524,6 @@
           </div>
         </div>
 
-        <!-- Inline Quick Add -->
         <form id="addLeadForm" class="inline-add">
           <input id="newEmail" type="email" placeholder="investor@fund.com *" required />
           <input id="newFirstName" type="text" placeholder="First name" />
@@ -543,12 +551,11 @@
         </div>
       </section>
 
-      <!-- Live Activity Feed -->
       <section class="card">
         <div class="card-header">
           <div>
             <div class="card-title">5. Live Activity Log</div>
-            <div class="card-sub">Real-time SMTP deliveries, delays, and IMAP reply checks</div>
+            <div class="card-sub">Synced every 5s from Cloudflare D1 (Cron + Webhook events)</div>
           </div>
         </div>
         <div id="logList" class="log-list">
@@ -563,16 +570,22 @@
     let selectedPreviewLeadId = null;
     let dirtySettings = false;
     let dirtyTemplate = false;
+    let isLocked = false;
 
     const $ = (id) => document.getElementById(id);
 
     async function api(url, method = 'GET', body = null) {
-      const opts = { method, headers: {} };
+      const opts = { method, headers: {}, credentials: 'same-origin' };
       if (body !== null) {
         opts.headers['Content-Type'] = 'application/json';
         opts.body = JSON.stringify(body);
       }
       const res = await fetch(url, opts);
+      if (res.status === 401 && url !== '/api/auth/login') {
+        isLocked = true;
+        $('authOverlay').classList.add('open');
+        throw new Error('Authentication required');
+      }
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
       return data;
@@ -643,7 +656,7 @@
         $('countdownPill').style.display = 'inline-flex';
         const mins = Math.floor(secs / 60);
         const rem = secs % 60;
-        $('countdownText').textContent = mins > 0 ? `${mins}m ${rem}s` : `${rem}s`;
+        $('countdownText').textContent = secs === 0 ? 'Next Cron (<60s)' : mins > 0 ? `${mins}m ${rem}s` : `${rem}s`;
       } else {
         $('countdownPill').style.display = 'none';
       }
@@ -654,13 +667,16 @@
 
       if (!dirtySettings) {
         $('emailInput').value = snap.settings.email || '';
+        $('mailboxIdInput').value = snap.settings.mailboxResourceId || '';
         $('senderNameInput').value = snap.settings.senderName || '';
-        $('smtpPortSelect').value = String(snap.settings.smtpPort || 465);
-        $('imapPortInput').value = snap.settings.imapPort || 993;
         $('dailyCapInput').value = snap.settings.dailyCap || 40;
         $('minDelayInput').value = snap.settings.minDelaySec || 180;
         $('maxDelayInput').value = snap.settings.maxDelaySec || 480;
-        $('checkImapToggle').checked = snap.settings.checkImapBeforeSend !== false;
+        $('windowStartInput').value = snap.settings.sendWindowStartUtc ?? 8;
+        $('windowEndInput').value = snap.settings.sendWindowEndUtc ?? 19;
+        $('sendWindowToggle').checked = Boolean(snap.settings.sendWindowEnabled);
+        $('weekdaysOnlyToggle').checked = Boolean(snap.settings.weekdaysOnly);
+        $('requireCustomToggle').checked = Boolean(snap.settings.requireCustomLine);
       }
 
       if (!dirtyTemplate) {
@@ -668,14 +684,14 @@
         $('bodyInput').value = snap.template.body || '';
       }
 
-      $('pwState').textContent = snap.hasPassword || $('passwordInput').value ? 'Password ready' : 'Password needed';
-      $('pwState').style.color = snap.hasPassword || $('passwordInput').value ? '#6ee7b7' : '#fcd34d';
+      $('tokenState').textContent = snap.hasMailToken ? 'API Token Set' : 'Missing Secret';
+      $('tokenState').style.color = snap.hasMailToken ? '#6ee7b7' : '#fca5a5';
+      $('logoutBtn').style.display = snap.hasDashboardPassword ? 'inline-flex' : 'none';
 
       $('sent24h').textContent = snap.sentLast24h;
       $('capDisplay').textContent = snap.settings.dailyCap;
       $('capWarnAlert').classList.toggle('show', Number($('dailyCapInput').value) > 50);
 
-      // Runtime Status
       const st = snap.runtime.status;
       const pill = $('statusPill');
       pill.className = 'pill ' + (st === 'running' ? 'running' : st === 'paused' ? 'paused' : '');
@@ -685,22 +701,20 @@
             ? `Sending to ${snap.runtime.currentLeadEmail}`
             : 'Running'
           : st === 'paused'
-          ? 'Paused'
-          : 'Idle';
+            ? 'Paused'
+            : 'Idle';
 
       $('startBtn').style.display = st === 'running' ? 'none' : 'inline-flex';
       $('startBtn').textContent = st === 'paused' ? 'Resume Outreach' : 'Start Outreach';
       $('pauseBtn').style.display = st === 'running' ? 'inline-flex' : 'none';
       $('stopBtn').style.display = st === 'idle' ? 'none' : 'inline-flex';
 
-      // Stats
       $('statTotal').textContent = snap.counts.total;
       $('statPending').textContent = snap.counts.pending;
       $('statSent').textContent = snap.counts.sent;
       $('statReplied').textContent = snap.counts.replied;
       $('statFailed').textContent = snap.counts.failed;
 
-      // Leads Table
       const tbody = $('leadsBody');
       if (!snap.leads.length) {
         tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:24px;">No leads yet. Add a lead above or paste a CSV list.</td></tr>';
@@ -730,7 +744,6 @@
           .join('');
       }
 
-      // Logs
       const logEl = $('logList');
       if (!snap.logs.length) {
         logEl.innerHTML = '<div class="log-item"><span class="log-time">--:--:--</span><span class="log-info">Waiting for activity...</span></div>';
@@ -747,27 +760,36 @@
       updateCountdown();
     }
 
+    async function refreshState() {
+      if (isLocked) return;
+      try {
+        const snap = await api('/api/state');
+        applyState(snap);
+      } catch {
+        // Handled by api() 401 modal
+      }
+    }
+
     function collectSettingsPayload() {
-      const payload = {
-        smtpHost: 'smtp.hostinger.com',
-        smtpPort: Number($('smtpPortSelect').value) || 465,
-        imapHost: 'imap.hostinger.com',
-        imapPort: Number($('imapPortInput').value) || 993,
+      return {
         email: $('emailInput').value.trim(),
+        mailboxResourceId: $('mailboxIdInput').value.trim(),
         senderName: $('senderNameInput').value.trim(),
         dailyCap: Number($('dailyCapInput').value) || 40,
-        minDelaySec: Number($('minDelayInput').value) || 180,
-        maxDelaySec: Number($('maxDelayInput').value) || 480,
-        checkImapBeforeSend: $('checkImapToggle').checked
+        minDelaySec: Math.max(60, Number($('minDelayInput').value) || 180),
+        maxDelaySec: Math.max(60, Number($('maxDelayInput').value) || 480),
+        sendWindowStartUtc: Number($('windowStartInput').value) || 0,
+        sendWindowEndUtc: Number($('windowEndInput').value) || 23,
+        sendWindowEnabled: $('sendWindowToggle').checked,
+        weekdaysOnly: $('weekdaysOnlyToggle').checked,
+        requireCustomLine: $('requireCustomToggle').checked
       };
-      const pw = $('passwordInput').value;
-      if (pw) payload.password = pw;
-      return payload;
     }
 
     async function saveSettings() {
-      await api('/api/settings', 'POST', collectSettingsPayload());
+      const res = await api('/api/settings', 'POST', collectSettingsPayload());
       dirtySettings = false;
+      if (res.snapshot) applyState(res.snapshot);
     }
 
     async function saveTemplate() {
@@ -778,16 +800,44 @@
       dirtyTemplate = false;
     }
 
-    // Event Listeners
-    ['emailInput', 'senderNameInput', 'smtpPortSelect', 'imapPortInput', 'dailyCapInput', 'minDelayInput', 'maxDelayInput', 'checkImapToggle'].forEach((id) => {
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await api('/api/auth/login', 'POST', { password: $('loginPassword').value });
+        $('loginPassword').value = '';
+        isLocked = false;
+        $('authOverlay').classList.remove('open');
+        $('loginError').classList.remove('show');
+        await refreshState();
+      } catch (err) {
+        showAlert($('loginError'), err.message, 'err');
+      }
+    });
+
+    $('logoutBtn').addEventListener('click', async () => {
+      await api('/api/auth/logout', 'POST');
+      isLocked = true;
+      $('authOverlay').classList.add('open');
+    });
+
+    [
+      'emailInput',
+      'mailboxIdInput',
+      'senderNameInput',
+      'dailyCapInput',
+      'minDelayInput',
+      'maxDelayInput',
+      'windowStartInput',
+      'windowEndInput',
+      'sendWindowToggle',
+      'weekdaysOnlyToggle',
+      'requireCustomToggle'
+    ].forEach((id) => {
       $(id).addEventListener('input', () => {
         dirtySettings = true;
         $('capWarnAlert').classList.toggle('show', Number($('dailyCapInput').value) > 50);
         renderPreview();
       });
-    });
-    $('passwordInput').addEventListener('input', () => {
-      $('pwState').textContent = $('passwordInput').value || appState?.hasPassword ? 'Password ready' : 'Password needed';
     });
 
     ['subjectInput', 'bodyInput'].forEach((id) => {
@@ -804,11 +854,11 @@
           $('minDelayInput').value = 180;
           $('maxDelayInput').value = 480;
         } else if (p === 'warm') {
+          $('minDelayInput').value = 120;
+          $('maxDelayInput').value = 240;
+        } else {
           $('minDelayInput').value = 60;
           $('maxDelayInput').value = 120;
-        } else {
-          $('minDelayInput').value = 5;
-          $('maxDelayInput').value = 10;
         }
         await saveSettings();
       });
@@ -830,12 +880,12 @@
 
     $('saveSettingsBtn').addEventListener('click', async () => {
       await saveSettings();
-      showAlert($('connAlert'), 'Safety & connection rules saved.', 'ok');
+      showAlert($('connAlert'), 'Anti-spam & pacing rules saved to D1.', 'ok');
     });
 
     $('saveTemplateBtn').addEventListener('click', async () => {
       await saveTemplate();
-      showAlert($('connAlert'), 'Plain-text template saved.', 'ok');
+      showAlert($('connAlert'), 'Plain-text template saved to D1.', 'ok');
     });
 
     $('verifyBtn').addEventListener('click', async () => {
@@ -843,42 +893,89 @@
       btn.disabled = true;
       btn.textContent = 'Verifying...';
       try {
-        const res = await api('/api/smtp/verify', 'POST', collectSettingsPayload());
+        const res = await api('/api/mail/verify', 'POST', collectSettingsPayload());
         dirtySettings = false;
-        if (res.imapVerified) {
-          showAlert($('connAlert'), 'Hostinger SMTP & IMAP verified and ready!', 'ok');
-        } else {
-          showAlert($('connAlert'), `SMTP verified! IMAP note: ${res.imapWarning}`, 'warn');
-        }
+        await refreshState();
+        showAlert(
+          $('connAlert'),
+          `Verified Agentic Mail! Email: ${res.email || 'loaded'} | ID: ${res.mailboxResourceId || 'check field'}`,
+          'ok'
+        );
       } catch (err) {
         showAlert($('connAlert'), err.message, 'err');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Verify SMTP + IMAP';
+        btn.textContent = 'Verify Agentic Mail';
+      }
+    });
+
+    $('dnsCheckBtn').addEventListener('click', async () => {
+      const btn = $('dnsCheckBtn');
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+      try {
+        await saveSettings();
+        const res = await api(`/api/mail/dns-check?domain=${encodeURIComponent($('emailInput').value.trim())}`);
+        if (res.warnings.length > 0) {
+          showAlert($('connAlert'), `DNS warnings for ${res.domain}:\n- ${res.warnings.join('\n- ')}\n${res.note}`, 'warn');
+        } else {
+          showAlert($('connAlert'), `DNS looks good for ${res.domain} (SPF + DMARC active).\n${res.note}`, 'ok');
+        }
+        await refreshState();
+      } catch (err) {
+        showAlert($('connAlert'), err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Check DNS (SPF/DMARC)';
       }
     });
 
     $('testSendBtn').addEventListener('click', async () => {
       const defaultTo = $('emailInput').value.trim();
-      const target = window.prompt('Send test plain-text email to:', defaultTo);
+      const target = window.prompt('Send clean plain-text test email to:', defaultTo);
       if (!target) return;
       const btn = $('testSendBtn');
       btn.disabled = true;
       btn.textContent = 'Sending...';
       try {
+        await saveSettings();
         await saveTemplate();
-        await api('/api/smtp/test', 'POST', {
+        await api('/api/mail/test', 'POST', {
           ...collectSettingsPayload(),
           to: target,
           subject: $('subjectInput').value,
           body: $('bodyInput').value
         });
-        showAlert($('connAlert'), `Test email sent to ${target}. Check your Hostinger Sent folder!`, 'ok');
+        await refreshState();
+        showAlert($('connAlert'), `Plain-text test queued to ${target}. Check your Hostinger Sent folder!`, 'ok');
       } catch (err) {
         showAlert($('connAlert'), err.message, 'err');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Send Test Email';
+      }
+    });
+
+    $('registerWebhookBtn').addEventListener('click', async () => {
+      const btn = $('registerWebhookBtn');
+      btn.disabled = true;
+      btn.textContent = 'Registering...';
+      try {
+        await saveSettings();
+        const res = await api('/api/mail/register-webhook', 'POST');
+        await refreshState();
+        const secretHint = res.data?.secret || res.data?.data?.secret || '';
+        showAlert(
+          $('connAlert'),
+          `Webhook registered at ${res.webhookUrl}` +
+            (secretHint ? `\nRun: npx wrangler secret put WEBHOOK_SECRET\nSecret: ${secretHint}` : ''),
+          'ok'
+        );
+      } catch (err) {
+        showAlert($('connAlert'), err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Register Reply Webhook';
       }
     });
 
@@ -898,6 +995,7 @@
         const res = await api('/api/leads/import', 'POST', { rawText: $('csvInput').value });
         $('importMsg').textContent = `Imported ${res.added} lead(s)${res.duplicates ? `, skipped ${res.duplicates} duplicate(s)` : ''}.`;
         $('csvInput').value = '';
+        await refreshState();
       } catch (err) {
         $('importMsg').textContent = err.message;
       }
@@ -913,30 +1011,17 @@
           customLine: $('newCustomLine').value
         });
         $('addLeadForm').reset();
+        await refreshState();
       } catch (err) {
         alert(err.message);
       }
     });
 
-    $('checkRepliesBtn').addEventListener('click', async () => {
-      const btn = $('checkRepliesBtn');
-      btn.disabled = true;
-      btn.textContent = 'Scanning...';
-      try {
-        const res = await api('/api/imap/check-replies', 'POST', collectSettingsPayload());
-        showAlert($('connAlert'), `IMAP scan done: ${res.updated} new reply/replies marked.`, 'ok');
-      } catch (err) {
-        showAlert($('connAlert'), err.message, 'err');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Check Replies (IMAP)';
-      }
-    });
-
     $('clearLeadsBtn').addEventListener('click', async () => {
-      if (!confirm('Clear all leads from the queue?')) return;
+      if (!confirm('Clear all leads from D1?')) return;
       try {
         await api('/api/leads/clear', 'POST');
+        await refreshState();
       } catch (err) {
         alert(err.message);
       }
@@ -946,28 +1031,38 @@
       try {
         await saveSettings();
         await saveTemplate();
-        await api('/api/campaign/start', 'POST', collectSettingsPayload());
+        await api('/api/campaign/start', 'POST');
+        await refreshState();
       } catch (err) {
         showAlert($('connAlert'), err.message, 'err');
       }
     });
 
-    $('pauseBtn').addEventListener('click', () => api('/api/campaign/pause', 'POST'));
-    $('stopBtn').addEventListener('click', () => api('/api/campaign/stop', 'POST'));
+    $('pauseBtn').addEventListener('click', async () => {
+      await api('/api/campaign/pause', 'POST');
+      await refreshState();
+    });
+
+    $('stopBtn').addEventListener('click', async () => {
+      await api('/api/campaign/stop', 'POST');
+      await refreshState();
+    });
 
     window.previewLead = (id) => {
       selectedPreviewLeadId = id;
       renderPreview();
     };
-    window.setLeadPending = (id) => api(`/api/leads/${id}`, 'PATCH', { status: 'pending' });
-    window.deleteLead = (id) => api(`/api/leads/${id}`, 'DELETE');
-
-    // Connect SSE stream for real-time updates
-    const evtSource = new EventSource('/api/events');
-    evtSource.onmessage = (event) => {
-      applyState(JSON.parse(event.data));
+    window.setLeadPending = async (id) => {
+      await api(`/api/leads/${id}`, 'PATCH', { status: 'pending' });
+      await refreshState();
+    };
+    window.deleteLead = async (id) => {
+      await api(`/api/leads/${id}`, 'DELETE');
+      await refreshState();
     };
 
+    refreshState();
+    setInterval(refreshState, 5000);
     setInterval(updateCountdown, 1000);
   </script>
 </body>
