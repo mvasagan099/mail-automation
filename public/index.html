@@ -356,6 +356,22 @@
     </form>
   </div>
 
+  <div id="previewModal" class="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
+    <div class="auth-card" style="max-width:560px;">
+      <div class="card-header" style="margin-bottom:10px;">
+        <div>
+          <h2 id="previewModalTitle" style="font-size:16px;">Email Preview</h2>
+          <div id="previewModalMeta" class="card-sub"></div>
+        </div>
+        <button id="previewModalCloseBtn" type="button" class="sm">Close</button>
+      </div>
+      <div class="preview-box" style="max-height:60vh;">
+        <div id="previewModalSubject" class="preview-subj"></div>
+        <div id="previewModalBody"></div>
+      </div>
+    </div>
+  </div>
+
   <header>
     <div class="brand">
       <div class="logo">CF</div>
@@ -672,6 +688,11 @@
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && $('uiModal').classList.contains('open')) closeUiModal(null);
+      if (e.key === 'Escape' && $('previewModal').classList.contains('open')) $('previewModal').classList.remove('open');
+    });
+    $('previewModalCloseBtn').addEventListener('click', () => $('previewModal').classList.remove('open'));
+    $('previewModal').addEventListener('click', (e) => {
+      if (e.target === $('previewModal')) $('previewModal').classList.remove('open');
     });
     $('uiModalForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1150,6 +1171,17 @@
     window.previewLead = (id) => {
       selectedPreviewLeadId = id;
       renderPreview();
+      const lead = (appState?.leads || []).find((l) => l.id === id);
+      const fromEmail = $('emailInput').value.trim();
+      const fromName = $('senderNameInput').value.trim();
+      const fromLabel = fromName && fromEmail ? `${fromName} <${fromEmail}>` : fromEmail || fromName || 'Unconfigured sender';
+      const toLabel = lead
+        ? `${lead.firstName ? lead.firstName + ' ' : ''}<${lead.email}>${lead.company ? ' • ' + lead.company : ''}`
+        : $('previewTargetLabel').textContent;
+      $('previewModalMeta').textContent = `From: ${fromLabel}  |  To: ${toLabel}`;
+      $('previewModalSubject').textContent = $('previewSubject').textContent;
+      $('previewModalBody').textContent = $('previewBody').textContent;
+      $('previewModal').classList.add('open');
     };
     window.setLeadPending = async (id) => {
       await api(`/api/leads/${id}`, 'PATCH', { status: 'pending' });
