@@ -861,8 +861,8 @@
         dailyCap: Number($('dailyCapInput').value) || 40,
         minDelaySec: Math.max(60, Number($('minDelayInput').value) || 180),
         maxDelaySec: Math.max(60, Number($('maxDelayInput').value) || 480),
-        sendWindowStartUtc: Number($('windowStartInput').value) || 0,
-        sendWindowEndUtc: Number($('windowEndInput').value) || 23,
+        sendWindowStartUtc: $('windowStartInput').value === '' ? 8 : Math.min(23, Math.max(0, Number($('windowStartInput').value))),
+        sendWindowEndUtc: $('windowEndInput').value === '' ? 19 : Math.min(23, Math.max(0, Number($('windowEndInput').value))),
         sendWindowEnabled: $('sendWindowToggle').checked,
         weekdaysOnly: $('weekdaysOnlyToggle').checked,
         requireCustomLine: $('requireCustomToggle').checked

@@ -110,6 +110,18 @@ export async function updateSettings(db, input) {
   const dailyCap = Math.max(1, Number(input.dailyCap ?? current.daily_cap) || 40);
   const minDelaySec = Math.max(60, Number(input.minDelaySec ?? current.min_delay_sec) || 180);
   const maxDelaySec = Math.max(minDelaySec, Number(input.maxDelaySec ?? current.max_delay_sec) || 480);
+  const rawStart = input.sendWindowStartUtc ?? current.send_window_start_utc;
+  const parsedStart = Number(rawStart);
+  const sendWindowStartUtc =
+    rawStart !== '' && Number.isFinite(parsedStart)
+      ? Math.min(23, Math.max(0, Math.floor(parsedStart)))
+      : 8;
+  const rawEnd = input.sendWindowEndUtc ?? current.send_window_end_utc;
+  const parsedEnd = Number(rawEnd);
+  const sendWindowEndUtc =
+    rawEnd !== '' && Number.isFinite(parsedEnd)
+      ? Math.min(23, Math.max(0, Math.floor(parsedEnd)))
+      : 19;
 
   await db
     .prepare(
@@ -136,8 +148,8 @@ export async function updateSettings(db, input) {
       minDelaySec,
       maxDelaySec,
       input.sendWindowEnabled !== undefined ? (input.sendWindowEnabled ? 1 : 0) : current.send_window_enabled,
-      Math.min(23, Math.max(0, Number(input.sendWindowStartUtc ?? current.send_window_start_utc) || 0)),
-      Math.min(23, Math.max(0, Number(input.sendWindowEndUtc ?? current.send_window_end_utc) || 23)),
+      sendWindowStartUtc,
+      sendWindowEndUtc,
       input.weekdaysOnly !== undefined ? (input.weekdaysOnly ? 1 : 0) : current.weekdays_only,
       input.requireCustomLine !== undefined ? (input.requireCustomLine ? 1 : 0) : current.require_custom_line,
       input.checkRepliesEnabled !== undefined ? (input.checkRepliesEnabled ? 1 : 0) : current.check_replies_enabled

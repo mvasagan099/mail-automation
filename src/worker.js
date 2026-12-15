@@ -77,9 +77,9 @@ function randomInt(min, max) {
 }
 
 function isWithinSendingWindow(settingsRow, now = new Date()) {
-  if (!settingsRow.send_window_enabled) return true;
   const day = now.getUTCDay();
   if (settingsRow.weekdays_only && (day === 0 || day === 6)) return false;
+  if (!settingsRow.send_window_enabled) return true;
 
   const hour = now.getUTCHours();
   const start = Number(settingsRow.send_window_start_utc ?? 8);
