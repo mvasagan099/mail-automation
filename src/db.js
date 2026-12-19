@@ -49,12 +49,27 @@ export async function addLog(db, level, message) {
     .run();
 }
 
+export async function getAttachmentMeta(db) {
+  const row = await db
+    .prepare('SELECT filename, content_type, size_bytes, updated_at FROM attachments WHERE id = 1')
+    .first()
+    .catch(() => null);
+  if (!row) return null;
+  return {
+    filename: row.filename,
+    contentType: row.content_type || 'application/pdf',
+    sizeBytes: Number(row.size_bytes) || 0,
+    updatedAt: Number(row.updated_at) || null
+  };
+}
+
 export async function getPublicSnapshot(db, env = {}) {
-  const [settingsRow, sentLast24h, leadsResult, logsResult] = await Promise.all([
+  const [settingsRow, sentLast24h, leadsResult, logsResult, attachment] = await Promise.all([
     getSettingsRow(db),
     getSentLast24h(db),
     db.prepare('SELECT * FROM leads ORDER BY created_at ASC').all(),
-    db.prepare('SELECT id, time, level, message FROM logs ORDER BY created_at DESC LIMIT 150').all()
+    db.prepare('SELECT id, time, level, message FROM logs ORDER BY created_at DESC LIMIT 150').all(),
+    getAttachmentMeta(db)
   ]);
 
   const leads = (leadsResult.results || []).map(mapLead);
@@ -93,6 +108,7 @@ export async function getPublicSnapshot(db, env = {}) {
       subject: settingsRow.subject || '',
       body: settingsRow.body || ''
     },
+    attachment,
     leads,
     logs: logsResult.results || [],
     counts,
@@ -329,4 +345,56 @@ export async function markLeadBouncedByEmail(db, email, reason) {
     .bind(reason || 'Bounced (DSN received)', cleanEmail)
     .run();
   return (res.meta?.changes || 0) > 0;
+}
+
+const ATTACHMENT_CHUNK_SIZE = 250000;
+
+export async function saveAttachment(db, { filename, contentType = 'application/pdf', sizeBytes, base64 }) {
+  const cleanName = String(filename || 'attachment.pdf').replace(/[^\w.\- ()]/g, '_').slice(0, 140) || 'attachment.pdf';
+  const now = Date.now();
+  const stmts = [
+    db.prepare('DELETE FROM attachment_chunks'),
+    db.prepare('DELETE FROM attachments')
+  ];
+  for (let offset = 0, idx = 0; offset < base64.length; offset += ATTACHMENT_CHUNK_SIZE, idx += 1) {
+    stmts.push(
+      db
+        .prepare('INSERT INTO attachment_chunks (chunk_index, data) VALUES (?, ?)')
+        .bind(idx, base64.slice(offset, offset + ATTACHMENT_CHUNK_SIZE))
+    );
+  }
+  stmts.push(
+    db
+      .prepare(
+        `INSERT INTO attachments (id, filename, content_type, size_bytes, updated_at)
+         VALUES (1, ?, ?, ?, ?)`
+      )
+      .bind(cleanName, contentType, Number(sizeBytes) || 0, now)
+  );
+  await db.batch(stmts);
+  return { filename: cleanName, contentType, sizeBytes: Number(sizeBytes) || 0, updatedAt: now };
+}
+
+export async function getAttachmentWithContent(db) {
+  const meta = await getAttachmentMeta(db);
+  if (!meta) return null;
+  const chunks = await db
+    .prepare('SELECT data FROM attachment_chunks ORDER BY chunk_index ASC')
+    .all();
+  const content = (chunks.results || []).map((r) => r.data).join('');
+  if (!content) return null;
+  return {
+    filename: meta.filename,
+    contentType: meta.contentType,
+    sizeBytes: meta.sizeBytes,
+    content,
+    encoding: 'base64'
+  };
+}
+
+export async function deleteAttachment(db) {
+  await db.batch([
+    db.prepare('DELETE FROM attachment_chunks'),
+    db.prepare('DELETE FROM attachments')
+  ]);
 }

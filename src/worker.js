@@ -14,7 +14,10 @@ import {
   markLeadStatus,
   updateLeadFields,
   markLeadRepliedByEmail,
-  markLeadBouncedByEmail
+  markLeadBouncedByEmail,
+  saveAttachment,
+  getAttachmentWithContent,
+  deleteAttachment
 } from './db.js';
 import {
   fetchMailboxProfile,
@@ -216,6 +219,62 @@ async function handleApi(request, env) {
     return json({ ok: true });
   }
 
+  if (path === '/api/attachment' && method === 'POST') {
+    try {
+      const body = await request.json().catch(() => ({}));
+      const filename = String(body.filename || '').trim();
+      const contentType = String(body.contentType || 'application/pdf').trim();
+      const base64 = String(body.base64 || '').replace(/\s+/g, '');
+      const MAX_BYTES = 4 * 1024 * 1024;
+      if (!filename || (!filename.toLowerCase().endsWith('.pdf') && contentType !== 'application/pdf')) {
+        return json({ ok: false, error: 'Only PDF files (.pdf) are supported.' }, 400);
+      }
+      if (!base64 || !/^[A-Za-z0-9+/]+=*$/.test(base64)) {
+        return json({ ok: false, error: 'Invalid PDF file payload.' }, 400);
+      }
+      const pad = base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0;
+      const estimatedBytes = Math.floor((base64.length * 3) / 4) - pad;
+      if (estimatedBytes <= 0 || estimatedBytes > MAX_BYTES) {
+        return json({ ok: false, error: 'PDF must be between 1 byte and 4 MB.' }, 400);
+      }
+      if (!base64.startsWith('JVBER')) {
+        return json({ ok: false, error: 'Selected file is not a valid PDF document.' }, 400);
+      }
+      const saved = await saveAttachment(env.DB, {
+        filename,
+        contentType: 'application/pdf',
+        sizeBytes: estimatedBytes,
+        base64
+      });
+      await addLog(env.DB, 'info', `Attached PDF: ${saved.filename} (${Math.max(1, Math.round(saved.sizeBytes / 1024))} KB)`);
+      return json({ ok: true, attachment: saved });
+    } catch (err) {
+      return json({ ok: false, error: err.message || 'Failed to save attachment.' }, 400);
+    }
+  }
+
+  if (path === '/api/attachment' && method === 'DELETE') {
+    await deleteAttachment(env.DB);
+    await addLog(env.DB, 'info', 'Removed PDF attachment.');
+    return json({ ok: true });
+  }
+
+  if (path === '/api/attachment/download' && method === 'GET') {
+    const att = await getAttachmentWithContent(env.DB);
+    if (!att) return json({ ok: false, error: 'No attachment uploaded.' }, 404);
+    const bin = atob(att.content);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+    return new Response(bytes, {
+      status: 200,
+      headers: {
+        'Content-Type': att.contentType || 'application/pdf',
+        'Content-Disposition': `inline; filename="${att.filename.replace(/"/g, '')}"`,
+        'Cache-Control': 'no-store'
+      }
+    });
+  }
+
   if (path === '/api/mail/verify' && method === 'POST') {
     try {
       const body = await request.json().catch(() => ({}));
@@ -285,13 +344,19 @@ async function handleApi(request, env) {
         { senderName: body.senderName ?? settings.sender_name, email: settings.email }
       );
 
+      const attachment = await getAttachmentWithContent(env.DB);
       const result = await sendPlainTextViaAgenticMail(env.HOSTINGER_MAIL_TOKEN || '', mailboxId, {
         to: target,
         displayName: body.senderName ?? settings.sender_name,
         subject: rendered.subject,
-        text: rendered.body
+        text: rendered.body,
+        attachments: attachment ? [attachment] : []
       });
-      await addLog(env.DB, 'success', `Plain-text test email queued to ${target} (ID: ${result.messageId})`);
+      await addLog(
+        env.DB,
+        'success',
+        `Plain-text test email queued to ${target}${attachment ? ` + PDF (${attachment.filename})` : ''} (ID: ${result.messageId})`
+      );
       return json({ ok: true, messageId: result.messageId });
     } catch (err) {
       await addLog(env.DB, 'error', `Test email failed: ${err.message}`);
@@ -462,11 +527,13 @@ async function runScheduledTick(env) {
   }
 
   try {
+    const attachment = await getAttachmentWithContent(env.DB);
     await sendPlainTextViaAgenticMail(env.HOSTINGER_MAIL_TOKEN, settings.mailbox_resource_id, {
       to: nextLead.email,
       displayName: settings.sender_name,
       subject: rendered.subject,
-      text: rendered.body
+      text: rendered.body,
+      attachments: attachment ? [attachment] : []
     });
 
     await markLeadStatus(env.DB, nextLead.id, {
@@ -478,7 +545,7 @@ async function runScheduledTick(env) {
     await addLog(
       env.DB,
       'success',
-      `Sent plain-text email to ${nextLead.email} (${nextLead.company || 'No company'})`
+      `Sent email to ${nextLead.email} (${nextLead.company || 'No company'})${attachment ? ` + PDF (${attachment.filename})` : ''}`
     );
 
     const remaining = await getNextPendingLead(env.DB);

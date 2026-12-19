@@ -370,6 +370,37 @@
       gap: 8px;
       margin-top: 14px;
     }
+    .attach-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .attach-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text);
+    }
+    .attach-chip a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .attach-chip a:hover { text-decoration: underline; }
+    .preview-attach {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -413,6 +444,7 @@
       <div class="preview-box" style="max-height:60vh;">
         <div id="previewModalSubject" class="preview-subj"></div>
         <div id="previewModalBody"></div>
+        <div id="previewModalAttach" class="preview-attach"></div>
       </div>
     </div>
   </div>
@@ -551,10 +583,25 @@
         </div>
 
         <div class="field" style="margin-top:10px;">
+          <label>PDF Attachment (Optional, max 4 MB)</label>
+          <div class="attach-row">
+            <input id="pdfFileInput" type="file" accept=".pdf,application/pdf" style="display:none;" />
+            <button id="uploadPdfBtn" type="button" class="sm">Upload PDF</button>
+            <div id="attachedFileChip" class="attach-chip" style="display:none;">
+              <span id="attachedFileName"></span>
+              <a href="/api/attachment/download" target="_blank" rel="noopener">View</a>
+              <button id="removePdfBtn" type="button" class="sm danger" style="padding:2px 7px;">Remove</button>
+            </div>
+          </div>
+          <div id="pdfAlert" class="alert"></div>
+        </div>
+
+        <div class="field" style="margin-top:10px;">
           <label>Live Preview (<span id="previewTargetLabel">Sample Lead</span>)</label>
           <div class="preview-box">
             <div id="previewSubject" class="preview-subj"></div>
             <div id="previewBody"></div>
+            <div id="previewAttach" class="preview-attach"></div>
           </div>
         </div>
       </section>
@@ -778,6 +825,32 @@
 
       $('previewSubject').textContent = 'Subject: ' + (render(subjectTmpl) || '(empty)');
       $('previewBody').textContent = render(bodyTmpl) || '(empty)';
+      const att = appState?.attachment;
+      if (att) {
+        $('previewAttach').style.display = 'block';
+        $('previewAttach').textContent = `Attachment: ${att.filename} (${formatBytes(att.sizeBytes)})`;
+      } else {
+        $('previewAttach').style.display = 'none';
+        $('previewAttach').textContent = '';
+      }
+    }
+
+    function formatBytes(bytes) {
+      const n = Number(bytes) || 0;
+      if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+      return `${Math.max(1, Math.round(n / 1024))} KB`;
+    }
+
+    function renderAttachmentUi(att) {
+      if (att) {
+        $('attachedFileChip').style.display = 'inline-flex';
+        $('attachedFileName').textContent = `${att.filename} (${formatBytes(att.sizeBytes)})`;
+        $('uploadPdfBtn').textContent = 'Replace PDF';
+      } else {
+        $('attachedFileChip').style.display = 'none';
+        $('attachedFileName').textContent = '';
+        $('uploadPdfBtn').textContent = 'Upload PDF';
+      }
     }
 
     function updateCountdown() {
@@ -815,6 +888,7 @@
         $('subjectInput').value = snap.template.subject || '';
         $('bodyInput').value = snap.template.body || '';
       }
+      renderAttachmentUi(snap.attachment || null);
 
       $('tokenState').textContent = snap.hasMailToken ? 'API Token Set' : 'Missing Secret';
       $('tokenState').style.color = snap.hasMailToken ? 'var(--ok-text)' : 'var(--err-text)';
@@ -1196,6 +1270,63 @@
       await refreshState();
     });
 
+    $('uploadPdfBtn').addEventListener('click', () => {
+      hideAlert($('pdfAlert'));
+      $('pdfFileInput').click();
+    });
+
+    $('pdfFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      hideAlert($('pdfAlert'));
+      if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+        showAlert($('pdfAlert'), 'Please select a valid .pdf file.', 'err');
+        return;
+      }
+      if (file.size > 4 * 1024 * 1024) {
+        showAlert($('pdfAlert'), 'PDF must be 4 MB or smaller.', 'err');
+        return;
+      }
+      const btn = $('uploadPdfBtn');
+      btn.disabled = true;
+      btn.textContent = 'Uploading...';
+      try {
+        const buf = await file.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        let bin = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        const base64 = btoa(bin);
+        await api('/api/attachment', 'POST', {
+          filename: file.name,
+          contentType: 'application/pdf',
+          sizeBytes: file.size,
+          base64
+        });
+        await refreshState();
+        showAlert($('pdfAlert'), `Attached ${file.name} (${formatBytes(file.size)}).`, 'ok');
+      } catch (err) {
+        showAlert($('pdfAlert'), err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        renderAttachmentUi(appState?.attachment || null);
+      }
+    });
+
+    $('removePdfBtn').addEventListener('click', async () => {
+      hideAlert($('pdfAlert'));
+      try {
+        await api('/api/attachment', 'DELETE');
+        await refreshState();
+        showAlert($('pdfAlert'), 'PDF attachment removed.', 'ok');
+      } catch (err) {
+        showAlert($('pdfAlert'), err.message, 'err');
+      }
+    });
+
     window.previewLead = (id) => {
       selectedPreviewLeadId = id;
       renderPreview();
@@ -1209,6 +1340,14 @@
       $('previewModalMeta').textContent = `From: ${fromLabel}  |  To: ${toLabel}`;
       $('previewModalSubject').textContent = $('previewSubject').textContent;
       $('previewModalBody').textContent = $('previewBody').textContent;
+      const att = appState?.attachment;
+      if (att) {
+        $('previewModalAttach').style.display = 'block';
+        $('previewModalAttach').textContent = `Attachment: ${att.filename} (${formatBytes(att.sizeBytes)})`;
+      } else {
+        $('previewModalAttach').style.display = 'none';
+        $('previewModalAttach').textContent = '';
+      }
       $('previewModal').classList.add('open');
     };
     window.setLeadPending = async (id) => {

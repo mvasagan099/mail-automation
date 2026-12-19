@@ -63,7 +63,7 @@ export async function fetchMailboxProfile(token) {
 export async function sendPlainTextViaAgenticMail(
   token,
   mailboxResourceId,
-  { to, displayName, subject, text }
+  { to, displayName, subject, text, attachments = [] }
 ) {
   if (!mailboxResourceId) {
     throw new Error('Missing mailboxResourceId. Run Verify Agentic Mail first.');
@@ -76,6 +76,14 @@ export async function sendPlainTextViaAgenticMail(
   };
   if (displayName) {
     payload.displayName = displayName;
+  }
+  if (Array.isArray(attachments) && attachments.length > 0) {
+    payload.attachments = attachments.map((att) => ({
+      filename: att.filename,
+      contentType: att.contentType || 'application/pdf',
+      content: att.content,
+      encoding: att.encoding || 'base64'
+    }));
   }
 
   const data = await hostingerFetch(
