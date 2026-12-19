@@ -401,6 +401,28 @@
       color: var(--muted);
       display: none;
     }
+    .review-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .review-summary div strong { color: var(--text); }
+    .review-summary div { color: var(--muted); }
+    .review-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -425,11 +447,45 @@
         <label id="uiModalInputLabel" for="uiModalInput"></label>
         <input id="uiModalInput" type="email" />
       </div>
+      <div id="uiModalPreview" class="field" style="display:none; margin-top:10px;">
+        <label id="uiModalPreviewMeta">Email Preview</label>
+        <div class="preview-box" style="max-height:240px;">
+          <div id="uiModalPreviewSubj" class="preview-subj"></div>
+          <div id="uiModalPreviewBody"></div>
+          <div id="uiModalPreviewAttach" class="preview-attach"></div>
+        </div>
+      </div>
       <div class="modal-actions">
         <button id="uiModalCancelBtn" type="button">Cancel</button>
         <button id="uiModalConfirmBtn" type="submit" class="primary">Confirm</button>
       </div>
     </form>
+  </div>
+
+  <div id="sendReviewModal" class="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="sendReviewTitle">
+    <div class="auth-card" style="max-width:600px;">
+      <div class="card-header" style="margin-bottom:10px;">
+        <h2 id="sendReviewTitle" style="font-size:16px;">Review Before Sending</h2>
+        <button id="sendReviewCloseBtn" type="button" class="sm">Close</button>
+      </div>
+      <div id="sendReviewSummary" class="review-summary"></div>
+      <div class="review-nav">
+        <span id="sendReviewLeadLabel"></span>
+        <div style="display:flex; gap:6px;">
+          <button id="sendReviewPrevBtn" type="button" class="sm">&larr; Prev</button>
+          <button id="sendReviewNextBtn" type="button" class="sm">Next &rarr;</button>
+        </div>
+      </div>
+      <div class="preview-box" style="max-height:42vh;">
+        <div id="sendReviewSubject" class="preview-subj"></div>
+        <div id="sendReviewBody"></div>
+        <div id="sendReviewAttach" class="preview-attach"></div>
+      </div>
+      <div class="modal-actions">
+        <button id="sendReviewCancelBtn" type="button">Cancel</button>
+        <button id="sendReviewConfirmBtn" type="button" class="success">Confirm &amp; Start Outreach</button>
+      </div>
+    </div>
   </div>
 
   <div id="previewModal" class="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
@@ -726,9 +782,10 @@
       if (resolve) resolve(value);
     }
 
-    function openUiModal({ title, desc = '', inputLabel = '', defaultValue = '', placeholder = '', confirmText = 'Confirm', confirmClass = 'primary' }) {
+    function openUiModal({ title, desc = '', inputLabel = '', defaultValue = '', placeholder = '', confirmText = 'Confirm', confirmClass = 'primary', preview = null }) {
       return new Promise((resolve) => {
         activeModalResolve = resolve;
+        $('uiModalForm').style.maxWidth = preview ? '560px' : '380px';
         $('uiModalTitle').textContent = title;
         $('uiModalDesc').textContent = desc;
         const field = $('uiModalField');
@@ -744,6 +801,22 @@
           input.value = '';
           input.required = false;
         }
+        const prevWrap = $('uiModalPreview');
+        if (preview) {
+          prevWrap.style.display = 'flex';
+          $('uiModalPreviewMeta').textContent = preview.meta || 'Email Preview';
+          $('uiModalPreviewSubj').textContent = preview.subject || '';
+          $('uiModalPreviewBody').textContent = preview.body || '';
+          if (preview.attachment) {
+            $('uiModalPreviewAttach').style.display = 'block';
+            $('uiModalPreviewAttach').textContent = preview.attachment;
+          } else {
+            $('uiModalPreviewAttach').style.display = 'none';
+            $('uiModalPreviewAttach').textContent = '';
+          }
+        } else {
+          prevWrap.style.display = 'none';
+        }
         const confirmBtn = $('uiModalConfirmBtn');
         confirmBtn.textContent = confirmText;
         confirmBtn.className = confirmClass;
@@ -757,13 +830,129 @@
       });
     }
 
+    let sendReviewResolve = null;
+    let sendReviewLeads = [];
+    let sendReviewIndex = 0;
+
+    function closeSendReview(confirmed) {
+      $('sendReviewModal').classList.remove('open');
+      const resolve = sendReviewResolve;
+      sendReviewResolve = null;
+      if (resolve) resolve(confirmed);
+    }
+
+    function renderEmailForLead(lead) {
+      const subjectTmpl = $('subjectInput').value;
+      const bodyTmpl = $('bodyInput').value;
+      const senderName = $('senderNameInput').value || $('emailInput').value || 'Founder';
+      const vars = {
+        firstname: lead.firstName || 'there',
+        first_name: lead.firstName || 'there',
+        name: lead.firstName || 'there',
+        company: lead.company || 'your team',
+        fund: lead.company || 'your team',
+        customline: lead.customLine || '',
+        custom_line: lead.customLine || '',
+        intro: lead.customLine || '',
+        email: lead.email || '',
+        sendername: senderName
+      };
+      const render = (txt) =>
+        String(txt || '')
+          .replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (m, k) => {
+            const key = k.toLowerCase();
+            return key in vars ? vars[key] : m;
+          })
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+      return {
+        subject: 'Subject: ' + (render(subjectTmpl) || '(empty)'),
+        body: render(bodyTmpl) || '(empty)'
+      };
+    }
+
+    function updateSendReviewSlide() {
+      const lead = sendReviewLeads[sendReviewIndex];
+      if (!lead) return;
+      const rendered = renderEmailForLead(lead);
+      const namePart = lead.firstName ? `${lead.firstName} ` : '';
+      const companyPart = lead.company ? ` • ${lead.company}` : '';
+      $('sendReviewLeadLabel').textContent = `Lead ${sendReviewIndex + 1} of ${sendReviewLeads.length}: ${namePart}<${lead.email}>${companyPart}`;
+      $('sendReviewSubject').textContent = rendered.subject;
+      $('sendReviewBody').textContent = rendered.body;
+      const att = appState?.attachment;
+      if (att) {
+        $('sendReviewAttach').style.display = 'block';
+        $('sendReviewAttach').textContent = `Attachment: ${att.filename} (${formatBytes(att.sizeBytes)})`;
+      } else {
+        $('sendReviewAttach').style.display = 'none';
+        $('sendReviewAttach').textContent = '';
+      }
+      $('sendReviewPrevBtn').disabled = sendReviewIndex <= 0;
+      $('sendReviewNextBtn').disabled = sendReviewIndex >= sendReviewLeads.length - 1;
+    }
+
+    function openSendReviewModal(eligibleLeads, skippedCount) {
+      return new Promise((resolve) => {
+        sendReviewResolve = resolve;
+        sendReviewLeads = eligibleLeads;
+        sendReviewIndex = 0;
+
+        const fromEmail = $('emailInput').value.trim();
+        const fromName = $('senderNameInput').value.trim();
+        const fromLabel = fromName && fromEmail ? `${fromName} <${fromEmail}>` : fromEmail || fromName || 'Unconfigured';
+        const cap = Number($('dailyCapInput').value) || 40;
+        const sent24h = appState?.sentLast24h || 0;
+        const minD = $('minDelayInput').value || 180;
+        const maxD = $('maxDelayInput').value || 480;
+        const att = appState?.attachment;
+        const attHtml = att
+          ? `<strong>${escapeHtml(att.filename)}</strong> (${formatBytes(att.sizeBytes)}) <a href="/api/attachment/download" target="_blank" rel="noopener" style="color:var(--accent); font-weight:600; text-decoration:none; margin-left:4px;">View</a>`
+          : '<strong>None</strong>';
+        const queueText = skippedCount
+          ? `<strong>${eligibleLeads.length}</strong> to send (${skippedCount} skipped)`
+          : `<strong>${eligibleLeads.length}</strong> pending`;
+
+        $('sendReviewSummary').innerHTML = `
+          <div>From: <strong>${escapeHtml(fromLabel)}</strong></div>
+          <div>Queue: ${queueText}</div>
+          <div>Pacing: <strong>${escapeHtml(minD)}–${escapeHtml(maxD)}s</strong> • Cap <strong>${sent24h}/${cap}</strong></div>
+          <div>PDF: ${attHtml}</div>
+        `;
+        $('sendReviewConfirmBtn').textContent =
+          appState?.runtime?.status === 'paused' ? 'Confirm & Resume Outreach' : 'Confirm & Start Outreach';
+        updateSendReviewSlide();
+        $('sendReviewModal').classList.add('open');
+        $('sendReviewConfirmBtn').focus();
+      });
+    }
+
     $('uiModalCancelBtn').addEventListener('click', () => closeUiModal(null));
     $('uiModal').addEventListener('click', (e) => {
       if (e.target === $('uiModal')) closeUiModal(null);
     });
+    $('sendReviewCloseBtn').addEventListener('click', () => closeSendReview(false));
+    $('sendReviewCancelBtn').addEventListener('click', () => closeSendReview(false));
+    $('sendReviewConfirmBtn').addEventListener('click', () => closeSendReview(true));
+    $('sendReviewModal').addEventListener('click', (e) => {
+      if (e.target === $('sendReviewModal')) closeSendReview(false);
+    });
+    $('sendReviewPrevBtn').addEventListener('click', () => {
+      if (sendReviewIndex > 0) {
+        sendReviewIndex -= 1;
+        updateSendReviewSlide();
+      }
+    });
+    $('sendReviewNextBtn').addEventListener('click', () => {
+      if (sendReviewIndex < sendReviewLeads.length - 1) {
+        sendReviewIndex += 1;
+        updateSendReviewSlide();
+      }
+    });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && $('uiModal').classList.contains('open')) closeUiModal(null);
       if (e.key === 'Escape' && $('previewModal').classList.contains('open')) $('previewModal').classList.remove('open');
+      if (e.key === 'Escape' && $('sendReviewModal').classList.contains('open')) closeSendReview(false);
     });
     $('previewModalCloseBtn').addEventListener('click', () => $('previewModal').classList.remove('open'));
     $('previewModal').addEventListener('click', (e) => {
@@ -1138,14 +1327,28 @@
 
     $('testSendBtn').addEventListener('click', async () => {
       const defaultTo = $('emailInput').value.trim();
+      const firstLead = (appState?.leads || [])[0] || {
+        email: defaultTo || 'you@example.com',
+        firstName: 'Alex',
+        company: 'Acme Ventures',
+        customLine: 'Loved your recent thesis post on vertical AI.'
+      };
+      const rendered = renderEmailForLead(firstLead);
+      const att = appState?.attachment;
       const target = await openUiModal({
-        title: 'Send Plain-Text Test Email',
-        desc: 'Enter the recipient email address to send one clean plain-text test email.',
+        title: 'Preview & Send Test Email',
+        desc: 'Review the rendered email below before sending.',
         inputLabel: 'Recipient Email',
         defaultValue: defaultTo,
         placeholder: 'you@example.com',
         confirmText: 'Send Test',
-        confirmClass: 'primary'
+        confirmClass: 'primary',
+        preview: {
+          meta: `Preview using ${appState?.leads?.length ? firstLead.email : 'sample lead'}`,
+          subject: rendered.subject,
+          body: rendered.body,
+          attachment: att ? `Attachment: ${att.filename} (${formatBytes(att.sizeBytes)})` : ''
+        }
       });
       if (!target) return;
       const btn = $('testSendBtn');
@@ -1251,6 +1454,14 @@
 
     $('startBtn').addEventListener('click', async () => {
       try {
+        const pending = (appState?.leads || []).filter((l) => l.status === 'pending');
+        const requireCustom = $('requireCustomToggle').checked;
+        const eligible = requireCustom ? pending.filter((l) => String(l.customLine || '').trim()) : pending;
+        const skippedCount = pending.length - eligible.length;
+        if (eligible.length > 0) {
+          const confirmed = await openSendReviewModal(eligible, skippedCount);
+          if (!confirmed) return;
+        }
         await saveSettings();
         await saveTemplate();
         await api('/api/campaign/start', 'POST');
